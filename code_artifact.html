@@ -1,0 +1,2892 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리들의 여행 플래너</title>
+  <!-- Pretendard 웹폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgSurface: '#F8FAFC',
+            cardWhite: '#FFFFFF',
+            inkSlate: '#1E293B',
+            accentBlue: '#2563EB',
+          },
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          fontSize: {
+            'title-main': ['20px', { lineHeight: '1.4', fontWeight: '700' }],
+            'title-sec': ['16px', { lineHeight: '1.4', fontWeight: '700' }],
+            'body-base': ['14px', { lineHeight: '1.5', fontWeight: '400' }],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 엄격한 4컬러 및 3단계 폰트 크기 통일 규칙 */
+    :root {
+      --c-bg: #F8FAFC;
+      --c-card: #FFFFFF;
+      --c-ink: #1E293B;
+      --c-blue: #2563EB;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    }
+
+    body {
+      background-color: var(--c-bg);
+      color: var(--c-ink);
+      font-size: 14px;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 모든 일반 텍스트, 입력창, 버튼 14px 통일 */
+    p, span, div, button, input, select, textarea, label, a, th, td, li {
+      font-size: 14px;
+    }
+
+    h1.app-title {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    h2.sec-title, h3.sec-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* 커스텀 스크롤바 (4가지 색상만 사용) */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(30, 41, 59, 0.2);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(30, 41, 59, 0.4);
+    }
+
+    /* 4컬러 기반 공통 컴포넌트 스타일 */
+    .card-box {
+      background-color: #FFFFFF;
+      border: 1px solid rgba(30, 41, 59, 0.12);
+      border-radius: 12px;
+    }
+
+    .input-base {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      border: 1px solid rgba(30, 41, 59, 0.18);
+      border-radius: 8px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input-base:focus {
+      border-color: #2563EB;
+      background-color: #FFFFFF;
+    }
+
+    .btn-primary {
+      background-color: #2563EB;
+      color: #FFFFFF;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 8px 14px;
+      border: 1px solid #2563EB;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      background-color: #FFFFFF;
+      color: #1E293B;
+      font-weight: 500;
+      border-radius: 8px;
+      padding: 8px 14px;
+      border: 1px solid rgba(30, 41, 59, 0.2);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-outline:hover {
+      background-color: #F8FAFC;
+      border-color: #1E293B;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: #1E293B;
+      border-radius: 8px;
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background-color: rgba(30, 41, 59, 0.06);
+    }
+
+    .badge-blue {
+      background-color: rgba(37, 99, 235, 0.1);
+      color: #2563EB;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .badge-slate {
+      background-color: rgba(30, 41, 59, 0.07);
+      color: #1E293B;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* 탭 스크롤 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 그림판 캔버스 */
+    #drawingCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #FFFFFF;
+      border: 1px solid rgba(30, 41, 59, 0.15);
+      border-radius: 10px;
+      width: 100%;
+      height: 460px;
+      display: block;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 토스트 알림 컨테이너 (alert() 대체) -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 상단 헤더 -->
+  <header class="bg-cardWhite border-b border-inkSlate/10 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- 여행 타이틀 및 D-Day -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 id="tripTitleDisplay" onclick="openTripMetaModal()" class="app-title text-inkSlate cursor-pointer hover:text-accentBlue transition-colors" title="클릭하여 여행 제목 수정">
+            새 여행 계획 (제목 입력)
+          </h1>
+          <button onclick="openTripMetaModal()" class="btn-ghost text-inkSlate/70" title="여행 기본정보 수정">
+            수정
+          </button>
+          <span id="ddayBadge" class="badge-blue">일정 미정</span>
+        </div>
+
+        <!-- 동기화 상태 및 DB/백업 설정 버튼 -->
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <div id="syncStatusBadge" class="badge-slate gap-1.5 py-1.5 px-3">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-inkSlate/50 inline-block"></span>
+            <span id="syncStatusText">로컬 저장 모드</span>
+          </div>
+          <button onclick="openSettingsModal()" class="btn-outline py-1.5 px-3 font-semibold">
+            DB 연결 / 백업
+          </button>
+        </div>
+      </div>
+
+      <!-- 서브 정보 요약 바 -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-inkSlate/75">
+        <span id="tripDateDisplay">일정: 날짜 미정</span>
+        <span>·</span>
+        <span id="tripMemberCountDisplay">참가 인원: 0명</span>
+        <span>·</span>
+        <span id="tripBudgetSummaryDisplay">총 지출: 0원</span>
+      </div>
+
+      <!-- 네비게이션 탭 -->
+      <nav class="flex items-center gap-1.5 mt-3.5 overflow-x-auto no-scrollbar pb-0.5" id="mainNavTabs">
+        <button data-tab="overview" class="tab-btn px-3.5 py-2 rounded-lg font-semibold whitespace-nowrap transition-colors bg-accentBlue text-cardWhite">
+          개요 & 숙소
+        </button>
+        <button data-tab="transport" class="tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface">
+          개별 교통편
+        </button>
+        <button data-tab="schedule" class="tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface">
+          시간표 & 개인일정
+        </button>
+        <button data-tab="checklist" class="tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface">
+          준비물
+        </button>
+        <button data-tab="budget" class="tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface">
+          비용 & N빵정산
+        </button>
+        <button data-tab="canvas" class="tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface">
+          공유 그림판
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 탭 1: 개요 & 숙소 ==================== -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- 1. 참가 인원 & 역할 분담 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">참가 인원 & 역할 분담 (R&R)</h2>
+            <p class="text-inkSlate/70 mt-0.5">함께 가는 친구들과 각자 맡은 역할, 비상 연락처를 정리합니다.</p>
+          </div>
+          <button onclick="toggleForm('memberFormWrap')" class="btn-primary self-start sm:self-auto">
+            + 인원 추가
+          </button>
+        </div>
+
+        <!-- 인원 추가 폼 -->
+        <div id="memberFormWrap" class="hidden bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="text" id="memberNameInput" class="input-base" placeholder="이름 (예: 김민수)" />
+            <input type="text" id="memberRoleInput" class="input-base" placeholder="역할 (예: 총무 / 운전 / 장보기)" />
+            <input type="text" id="memberPhoneInput" class="input-base" placeholder="연락처 (예: 010-1234-5678)" />
+            <div class="flex gap-2">
+              <button onclick="addMember()" class="btn-primary flex-1">저장</button>
+              <button onclick="toggleForm('memberFormWrap')" class="btn-outline">취소</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 인원 리스트 -->
+        <div id="memberList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 2. 숙소 & 예약 바우처 정보 -->
+      <div class="card-box p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">숙소 & 예약 바우처</h2>
+            <p class="text-inkSlate/70 mt-0.5">주소를 클릭하면 클립보드에 바로 복사됩니다.</p>
+          </div>
+          <button onclick="toggleAccommodationEdit()" id="accEditBtn" class="btn-outline">
+            정보 수정
+          </button>
+        </div>
+
+        <!-- 숙소 보기 모드 -->
+        <div id="accViewMode" class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10">
+              <span class="text-inkSlate/65 block mb-1">숙소 이름</span>
+              <span id="accNameView" class="font-bold text-inkSlate">미등록</span>
+            </div>
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10">
+              <span class="text-inkSlate/65 block mb-1">체크인 / 체크아웃</span>
+              <span id="accTimeView" class="font-semibold text-inkSlate">미등록</span>
+            </div>
+          </div>
+
+          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-inkSlate/65 block mb-1">숙소 주소 (클릭하여 복사)</span>
+              <button onclick="copyAccommodationAddress()" id="accAddressView" class="font-semibold text-accentBlue text-left hover:underline">
+                주소를 등록해주세요
+              </button>
+            </div>
+            <a id="accMapLinkView" href="#" target="_blank" rel="noopener noreferrer" class="btn-outline text-center hidden">
+              지도 열기
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10">
+              <span class="text-inkSlate/65 block mb-1">현관 비밀번호 / 호스트 연락처</span>
+              <span id="accSecretView" class="font-semibold text-inkSlate">미등록</span>
+            </div>
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-center justify-between">
+              <div>
+                <span class="text-inkSlate/65 block mb-1">예약 바우처 / 상세 링크</span>
+                <span id="accVoucherTextView" class="text-inkSlate">링크 없음</span>
+              </div>
+              <a id="accVoucherBtnView" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary hidden">
+                바우처 보기
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 숙소 편집 모드 -->
+        <div id="accEditMode" class="hidden space-y-3 bg-bgSurface p-4 rounded-xl border border-inkSlate/10">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1 font-medium">숙소 이름</label>
+              <input type="text" id="accNameInput" class="input-base w-full" placeholder="예: 강릉 오션뷰 독채 펜션" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">체크인 / 체크아웃 시간</label>
+              <input type="text" id="accTimeInput" class="input-base w-full" placeholder="예: 입실 15:00 / 퇴실 11:00" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1 font-medium">숙소 도로명/지번 주소</label>
+              <input type="text" id="accAddressInput" class="input-base w-full" placeholder="예: 강원 강릉시 창해로 123" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">숙소 지도 URL (네이버/카카오/구글)</label>
+              <input type="url" id="accMapUrlInput" class="input-base w-full" placeholder="https://map.naver.com/..." />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1 font-medium">현관 비밀번호 & 호스트 연락처</label>
+              <input type="text" id="accSecretInput" class="input-base w-full" placeholder="예: 공동현관 #1234* / 호스트 010-0000-0000" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">예약 바우처 링크 (URL)</label>
+              <input type="url" id="accVoucherUrlInput" class="input-base w-full" placeholder="https://..." />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="toggleAccommodationEdit(false)" class="btn-outline">취소</button>
+            <button onclick="saveAccommodation()" class="btn-primary">숙소 정보 저장</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 근처 마트 & 편의점 위치 저장 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">주변 마트 & 편의점 위치</h2>
+            <p class="text-inkSlate/70 mt-0.5">숙소 근처 장보기 마트, 24시 편의점 위치 링크와 메모를 저장해 두세요.</p>
+          </div>
+          <button onclick="toggleForm('storeFormWrap')" class="btn-primary self-start sm:self-auto">
+            + 장소 추가
+          </button>
+        </div>
+
+        <!-- 마트/편의점 추가 폼 -->
+        <div id="storeFormWrap" class="hidden bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="storeTypeInput" class="input-base">
+              <option value="마트">대형/로컬 마트</option>
+              <option value="편의점">편의점</option>
+              <option value="기타">약국/기타 편의시설</option>
+            </select>
+            <input type="text" id="storeNameInput" class="input-base" placeholder="상호명 (예: 하나로마트 OO점)" />
+            <input type="text" id="storeNoteInput" class="input-base" placeholder="메모 (예: 숙소 도보 5분, 22시 마감)" />
+            <input type="url" id="storeUrlInput" class="input-base" placeholder="지도 링크 (https://...)" />
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="toggleForm('storeFormWrap')" class="btn-outline">취소</button>
+            <button onclick="addStore()" class="btn-primary">장소 저장</button>
+          </div>
+        </div>
+
+        <!-- 마트/편의점 목록 -->
+        <div id="storeList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 2: 개별 교통편 ==================== -->
+    <section id="tab-transport" class="tab-panel hidden space-y-6">
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">인원별 개별 교통편 & 집결 현황</h2>
+            <p class="text-inkSlate/70 mt-0.5">각자 다른 곳에서 출발하는 인원들의 이동 수단과 도착 예정 시각을 기록합니다. (도착순 자동 정렬)</p>
+          </div>
+          <button onclick="toggleForm('transportFormWrap')" class="btn-primary self-start sm:self-auto">
+            + 교통편 등록
+          </button>
+        </div>
+
+        <!-- 교통편 추가 폼 -->
+        <div id="transportFormWrap" class="hidden bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            <div>
+              <label class="block mb-1 font-medium">탑승자 / 운전자</label>
+              <input type="text" id="trPersonInput" list="memberDatalist" class="input-base w-full" placeholder="이름 선택 또는 입력" />
+              <datalist id="memberDatalist"></datalist>
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">이동 수단</label>
+              <select id="trMethodInput" class="input-base w-full">
+                <option value="KTX / 기차">KTX / 기차</option>
+                <option value="고속 / 시외버스">고속 / 시외버스</option>
+                <option value="자차 (카풀)">자차 (카풀)</option>
+                <option value="비행기">비행기</option>
+                <option value="지하철 / 대중교통">지하철 / 대중교통</option>
+              </select>
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">도착 예정 시각 (집결 기준)</label>
+              <input type="time" id="trArrivalTimeInput" class="input-base w-full" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block mb-1 font-medium">출발지 & 출발시간</label>
+              <input type="text" id="trOriginInput" class="input-base w-full" placeholder="예: 서울역 09:30 출발" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">도착지 (집결지)</label>
+              <input type="text" id="trDestInput" class="input-base w-full" placeholder="예: 강릉역 2번 출구" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium">좌석 / 차량번호 / 메모</label>
+              <input type="text" id="trNoteInput" class="input-base w-full" placeholder="예: 4호차 12A / 동승자: 영희" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="toggleForm('transportFormWrap')" class="btn-outline">취소</button>
+            <button onclick="addTransport()" class="btn-primary">등록하기</button>
+          </div>
+        </div>
+
+        <!-- 교통편 카드 리스트 -->
+        <div id="transportList" class="space-y-3">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 3: 시간표 & 개인 일정 ==================== -->
+    <section id="tab-schedule" class="tab-panel hidden space-y-6">
+      <!-- 1. 전체 공통 시간표 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">전체 공통 시간표</h2>
+            <p class="text-inkSlate/70 mt-0.5">일차별 주요 일정과 장소를 시간순으로 관리합니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="addDay()" class="btn-outline">+ 일차 추가</button>
+            <button onclick="toggleForm('scheduleFormWrap')" class="btn-primary">+ 일정 추가</button>
+          </div>
+        </div>
+
+        <!-- 일차 선택 서브 탭 -->
+        <div class="flex items-center justify-between gap-2 border-b border-inkSlate/10 pb-3 mb-4">
+          <div id="dayTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <!-- JS 렌더링 -->
+          </div>
+          <button onclick="deleteCurrentDay()" id="deleteDayBtn" class="btn-ghost text-inkSlate/70 whitespace-nowrap">
+            현재 일차 삭제
+          </button>
+        </div>
+
+        <!-- 공통 일정 추가 폼 -->
+        <div id="scheduleFormWrap" class="hidden bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-4">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <input type="time" id="schTimeInput" class="input-base" />
+            <input type="text" id="schTitleInput" class="input-base sm:col-span-2" placeholder="일정 내용 (예: 숙소 체크인 및 장보기)" />
+            <input type="text" id="schPlaceInput" class="input-base" placeholder="장소명 (예: 펜션 / 중앙시장)" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <input type="text" id="schMemoInput" class="input-base" placeholder="상세 메모 (예: 바베큐 숯불 18시 신청)" />
+            <input type="url" id="schUrlInput" class="input-base" placeholder="관련 지도/참고 링크 URL (선택)" />
+          </div>
+          <div class="flex justify-end gap-2 mt-3">
+            <button onclick="toggleForm('scheduleFormWrap')" class="btn-outline">취소</button>
+            <button onclick="addScheduleItem()" class="btn-primary">일정 추가</button>
+          </div>
+        </div>
+
+        <!-- 공통 일정 타임라인 리스트 -->
+        <div id="scheduleList" class="space-y-2.5">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 2. 각자 개인 일정 공간 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">각자 개인 일정 & 자유시간 메모</h2>
+            <p class="text-inkSlate/70 mt-0.5">친구별로 따로 움직이는 시간이나 개인 할 일을 자유롭게 적어두는 공간입니다.</p>
+          </div>
+        </div>
+
+        <!-- 참가자 선택 버튼 바 -->
+        <div id="personalMemberTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-inkSlate/10">
+          <!-- JS 렌더링 -->
+        </div>
+
+        <!-- 선택된 인원의 개인 일정 입력 및 목록 -->
+        <div id="personalScheduleArea">
+          <div class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input type="time" id="pSchTimeInput" class="input-base sm:w-36" />
+            <input type="text" id="pSchContentInput" class="input-base flex-1" placeholder="개인 일정 또는 메모 입력 (예: 아침 8시 해변 러닝, 카페 작업 등)" />
+            <button onclick="addPersonalSchedule()" class="btn-primary whitespace-nowrap">추가</button>
+          </div>
+          <div id="personalScheduleList" class="space-y-2">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 4: 준비물 ==================== -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-6">
+      <!-- 준비물 탭 상단: 참가 인원 빠른 추가 및 현황 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="sec-title text-inkSlate">참가 인원 등록 & 관리</h2>
+            <p class="text-inkSlate/70 mt-0.5">인원을 추가하면 아래 개인별 준비물 리스트가 인원별로 자동 생성됩니다.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="quickChecklistMemberInput" class="input-base" placeholder="이름 입력 (예: 이영희)" onkeydown="if(event.key==='Enter') addQuickChecklistMember()" />
+            <button onclick="addQuickChecklistMember()" class="btn-primary whitespace-nowrap">+ 참가 인원 추가</button>
+          </div>
+        </div>
+        <div id="checklistMemberSummaryBadges" class="flex flex-wrap gap-2">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 1. 공용 준비물 (담당자 지정) -->
+        <div class="card-box p-5 flex flex-col">
+          <div class="mb-4">
+            <h2 class="sec-title text-inkSlate">공용 준비물 (함께 쓰는 물품)</h2>
+            <p class="text-inkSlate/70 mt-0.5">여럿이 함께 쓰는 물품을 추가하고 담당자를 배정해 체크합니다.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 mb-4">
+            <input type="text" id="sharedItemInput" class="input-base flex-1" placeholder="물품명 (예: 멀티탭, 상비약, 보드게임)" onkeydown="if(event.key==='Enter') addSharedItem()" />
+            <input type="text" id="sharedAssigneeInput" list="memberDatalist" class="input-base sm:w-32" placeholder="담당자" onkeydown="if(event.key==='Enter') addSharedItem()" />
+            <button onclick="addSharedItem()" class="btn-primary whitespace-nowrap">+ 공용 추가</button>
+          </div>
+
+          <div id="sharedChecklist" class="space-y-2 flex-1">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 2. 개인 준비물 (인원별 개별 작성 & 체크리스트) -->
+        <div class="card-box p-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="sec-title text-inkSlate">개인별 준비물 체크리스트</h2>
+              <p class="text-inkSlate/70 mt-0.5">각 참가자별로 개인 짐을 따로 작성하고 체크할 수 있습니다.</p>
+            </div>
+            <button onclick="applyDefaultPersonalItems()" class="btn-outline whitespace-nowrap">
+              현재 인원 기본템 채우기
+            </button>
+          </div>
+
+          <!-- 인원 탭 (모바일/빠른 전환용) -->
+          <div id="checklistMemberTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-inkSlate/10">
+            <!-- JS 렌더링 -->
+          </div>
+
+          <!-- 인원별 개별 카드 리스트 (인원마다 각자 바로 작성 가능) -->
+          <div id="personalChecklistCards" class="space-y-4 flex-1">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 5: 예상 비용 & N빵 정산 ==================== -->
+    <section id="tab-budget" class="tab-panel hidden space-y-6">
+      <!-- 상단 요약 카드 3개 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card-box p-4">
+          <span class="text-inkSlate/70 block mb-1">총 기록된 비용</span>
+          <span id="totalExpenseVal" class="sec-title text-inkSlate">0원</span>
+        </div>
+        <div class="card-box p-4">
+          <span class="text-inkSlate/70 block mb-1">1인당 평균 부담액</span>
+          <span id="perPersonExpenseVal" class="sec-title text-accentBlue">0원</span>
+        </div>
+        <div class="card-box p-4">
+          <span class="text-inkSlate/70 block mb-1">등록된 지출 건수</span>
+          <span id="expenseCountVal" class="sec-title text-inkSlate">0건</span>
+        </div>
+      </div>
+
+      <!-- N빵 정산 인원 빠른 등록 & 관리 카드 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="sec-title text-inkSlate">N빵 정산 인원 등록</h2>
+            <p class="text-inkSlate/70 mt-0.5">정산에 참여할 인원을 이곳에서 바로 추가하거나 관리할 수 있습니다. (참가 인원과 자동 연동)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="text" id="quickBudgetMemberInput" class="input-base" placeholder="이름 입력 (예: 김철수)" onkeydown="if(event.key==='Enter') addQuickBudgetMember()" />
+            <button onclick="addQuickBudgetMember()" class="btn-primary whitespace-nowrap">+ 인원 등록</button>
+          </div>
+        </div>
+        <div id="budgetMemberBadges" class="flex flex-wrap gap-2">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 자동 N빵 정산 결과 (최소 이체 경로 & 1인당 정산 요약) -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="sec-title text-inkSlate">N빵 정산 계산기 (개인별 차액 & 송금 가이드)</h2>
+            <p class="text-inkSlate/70 mt-0.5">결제한 금액과 실제 부담할 금액을 계산하여 최소 송금 내역을 안내합니다.</p>
+          </div>
+          <button onclick="recalculateSettlementWithToast()" class="btn-outline self-start sm:self-auto">
+            N빵 다시 계산
+          </button>
+        </div>
+        <!-- 개인별 지불/부담/차액 요약 -->
+        <div id="memberBalanceSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mb-4">
+          <!-- JS 렌더링 -->
+        </div>
+        <!-- 최종 송금 안내 -->
+        <div id="settlementResultList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 지출 내역 등록 및 리스트 -->
+      <div class="card-box p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">예상 비용 & 실제 지출 내역</h2>
+            <p class="text-inkSlate/70 mt-0.5">결제한 사람과 정산에 포함될 인원을 선택해 비용을 등록하세요.</p>
+          </div>
+          <button onclick="toggleForm('expenseFormWrap')" class="btn-primary self-start sm:self-auto">
+            + 비용 추가
+          </button>
+        </div>
+
+        <!-- 비용 입력 폼 (기본 펼침 상태로 즉시 입력 가능) -->
+        <div id="expenseFormWrap" class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <select id="expCategoryInput" class="input-base">
+              <option value="숙박">숙박</option>
+              <option value="식비/장보기">식비/장보기</option>
+              <option value="교통/주유">교통/주유</option>
+              <option value="입장/액티비티">입장/액티비티</option>
+              <option value="기타">기타</option>
+            </select>
+            <input type="text" id="expTitleInput" class="input-base" placeholder="항목명 (예: 펜션 예약금, 마트 장보기)" />
+            <input type="number" id="expAmountInput" class="input-base" placeholder="금액 (원 단위 숫자만)" min="0" />
+            <input type="text" id="expPayerInput" list="memberDatalist" class="input-base" placeholder="결제자 이름 입력/선택" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-medium">정산 대상 인원 (N빵 참여자 선택)</span>
+              <button type="button" onclick="toggleAllExpParticipants()" class="btn-ghost text-accentBlue py-0.5 px-2">
+                전체 선택 / 해제
+              </button>
+            </div>
+            <div id="expParticipantsCheckboxes" class="flex flex-wrap gap-2">
+              <!-- JS 렌더링 -->
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-1">
+            <button onclick="addExpense()" class="btn-primary">비용 내역 추가</button>
+          </div>
+        </div>
+
+        <!-- 비용 내역 테이블/리스트 -->
+        <div id="expenseList" class="space-y-2.5">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 6: 공유 그림판 ==================== -->
+    <section id="tab-canvas" class="tab-panel hidden space-y-6">
+      <div class="card-box p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="sec-title text-inkSlate">실시간 공유 그림판 (약도 / 방 배정 / 이미지 붙여넣기)</h2>
+            <p class="text-inkSlate/70 mt-0.5">Ctrl+V로 캡처 이미지를 붙여넣거나 마우스 휠·이동 모드로 확대/축소 및 이동할 수 있습니다.</p>
+          </div>
+
+          <!-- 캔버스 도구 모음 (엄격히 4가지 팔레트 색상만 사용) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- 도구 모드 전환 (그리기 vs 이동) -->
+            <div class="flex items-center bg-bgSurface p-1 rounded-lg border border-inkSlate/10">
+              <button id="toolDrawBtn" onclick="setCanvasTool('draw')" class="px-2.5 py-1 rounded-md font-semibold bg-accentBlue text-cardWhite">
+                펜 그리기
+              </button>
+              <button id="toolPanBtn" onclick="setCanvasTool('pan')" class="px-2.5 py-1 rounded-md font-medium text-inkSlate">
+                화면 이동
+              </button>
+            </div>
+
+            <!-- 펜 색상 선택 -->
+            <div class="flex items-center gap-1.5 bg-bgSurface p-1 rounded-lg border border-inkSlate/10">
+              <button onclick="setPenColor('#1E293B')" data-color="#1E293B" class="pen-color-btn w-7 h-7 rounded-md border-2 border-accentBlue" style="background-color: #1E293B;" title="딥 슬레이트 잉크"></button>
+              <button onclick="setPenColor('#2563EB')" data-color="#2563EB" class="pen-color-btn w-7 h-7 rounded-md border border-inkSlate/20" style="background-color: #2563EB;" title="로열 블루 포인트"></button>
+              <button onclick="setPenColor('#FFFFFF')" data-color="#FFFFFF" class="pen-color-btn w-7 h-7 rounded-md border border-inkSlate/30 flex items-center justify-center text-inkSlate" style="background-color: #FFFFFF;" title="지우개 (흰색)">
+                지
+              </button>
+            </div>
+
+            <!-- 선 굵기 -->
+            <select id="penSizeSelect" onchange="setPenSize(this.value)" class="input-base py-1.5">
+              <option value="2">2px</option>
+              <option value="5" selected>5px</option>
+              <option value="12">12px</option>
+            </select>
+
+            <!-- 확대 / 축소 컨트롤 -->
+            <div class="flex items-center gap-1 bg-bgSurface p-1 rounded-lg border border-inkSlate/10">
+              <button onclick="zoomCanvas(-0.2)" class="btn-ghost px-2 py-0.5 font-bold" title="축소">-</button>
+              <span id="canvasZoomLabel" class="px-1.5 font-semibold text-inkSlate">100%</span>
+              <button onclick="zoomCanvas(0.2)" class="btn-ghost px-2 py-0.5 font-bold" title="확대">+</button>
+              <button onclick="resetCanvasView()" class="btn-ghost px-2 py-0.5 text-accentBlue" title="화면 위치/배율 초기화">초기화</button>
+            </div>
+
+            <!-- 이미지 파일 삽입 / 붙여넣기 -->
+            <label class="btn-outline py-1.5 px-3 cursor-pointer inline-flex items-center">
+              그림 삽입
+              <input type="file" accept="image/*" class="hidden" onchange="handleCanvasImageUpload(event)" />
+            </label>
+
+            <button onclick="clearCanvas()" class="btn-outline py-1.5 px-3">전체 지우기</button>
+            <button onclick="downloadCanvas()" class="btn-primary py-1.5 px-3">이미지 저장</button>
+          </div>
+        </div>
+
+        <!-- 캔버스 영역 -->
+        <div class="w-full relative">
+          <canvas id="drawingCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 모달 1: 여행 기본정보 수정 ==================== -->
+  <div id="tripMetaModal" class="fixed inset-0 bg-inkSlate/50 z-50 hidden items-center justify-center p-4">
+    <div class="card-box max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-inkSlate/10 pb-3">
+        <h3 class="sec-title text-inkSlate">여행 기본 정보 수정</h3>
+        <button onclick="closeModal('tripMetaModal')" class="btn-ghost">닫기</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block mb-1 font-medium">여행 제목</label>
+          <input type="text" id="metaTitleInput" class="input-base w-full" placeholder="예: 2026 겨울 강릉 우정여행" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block mb-1 font-medium">출발일 (D-Day 기준)</label>
+            <input type="date" id="metaStartDateInput" class="input-base w-full" />
+          </div>
+          <div>
+            <label class="block mb-1 font-medium">도착(종료)일</label>
+            <input type="date" id="metaEndDateInput" class="input-base w-full" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('tripMetaModal')" class="btn-outline">취소</button>
+        <button onclick="saveTripMeta()" class="btn-primary">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 모달 2: Firebase DB 연결 & JSON 백업 ==================== -->
+  <div id="settingsModal" class="fixed inset-0 bg-inkSlate/50 z-50 hidden items-center justify-center p-4">
+    <div class="card-box max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-inkSlate/10 pb-3">
+        <h3 class="sec-title text-inkSlate">실시간 동기화 (Firebase) & 데이터 백업</h3>
+        <button onclick="closeModal('settingsModal')" class="btn-ghost">닫기</button>
+      </div>
+
+      <!-- Firebase 설정 입력 섹션 -->
+      <div class="space-y-2.5">
+        <p class="text-inkSlate/80">
+          Firebase Console에서 발급받은 웹 앱 설정 객체(<code class="bg-bgSurface px-1.5 py-0.5 rounded border border-inkSlate/10">firebaseConfig</code> JSON)를 붙여넣으면 친구들과 실시간으로 동기화됩니다.
+        </p>
+        <div>
+          <label class="block mb-1 font-medium">방 ID (같은 DB 내 여행 구분용 경로)</label>
+          <input type="text" id="firebaseRoomIdInput" class="input-base w-full" placeholder="예: trip-2026-gangneung" value="default-trip-room" />
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Firebase Config JSON (apiKey, databaseURL 등 포함)</label>
+          <textarea id="firebaseConfigInput" rows="5" class="input-base w-full font-mono" placeholder='{"apiKey": "...", "authDomain": "...", "databaseURL": "https://...-default-rtdb.firebaseio.com", "projectId": "..."}'></textarea>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="saveAndConnectFirebase()" class="btn-primary">Firebase 연결 저장</button>
+          <button onclick="disconnectFirebase()" class="btn-outline">연결 해제 (로컬 모드)</button>
+        </div>
+      </div>
+
+      <hr class="border-inkSlate/10" />
+
+      <!-- JSON 파일 내보내기 / 불러오기 / 초기화 -->
+      <div class="space-y-2.5">
+        <h4 class="font-bold text-inkSlate">오프라인 JSON 백업 / 복원</h4>
+        <p class="text-inkSlate/75">현재 작성된 모든 여행 데이터를 파일로 저장하거나 불러올 수 있습니다.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportDataJson()" class="btn-outline">JSON 파일 다운로드</button>
+          <label class="btn-outline cursor-pointer inline-flex items-center">
+            JSON 파일 불러오기
+            <input type="file" id="importJsonFile" accept=".json" class="hidden" onchange="importDataJson(event)" />
+          </label>
+          <button onclick="resetAllData()" class="btn-ghost text-inkSlate/70 ml-auto">전체 데이터 비우기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (단일 HTML에서 동적 초기화 지원) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    /**
+     * ============================================================================
+     * [선택 사항] GitHub Pages 배포 시 기본으로 내장할 Firebase 설정
+     * 여기에 본인의 firebaseConfig 값을 직접 입력해 두면, 링크를 여는 모든 친구가
+     * 별도 설정 입력 없이 곧바로 실시간 DB에 자동 연결됩니다.
+     * ============================================================================
+     */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDjeIaPEmqsRqyAmy0uONFNBi_qXBXJgic",
+      authDomain: "my-trip-planner-983a9.firebaseapp.com",
+      databaseURL: "https://my-trip-planner-983a9-default-rtdb.firebaseio.com",
+      projectId: "my-trip-planner-983a9",
+      storageBucket: "my-trip-planner-983a9.firebasestorage.app",
+      messagingSenderId: "93767373046",
+      appId: "1:93767373046:web:9e99095d1048dd53531cd7",
+      measurementId: "G-KY5DH416WP"
+    };
+    const DEFAULT_ROOM_ID = "our-trip-2026";
+
+    // 로컬 스토리지 키
+    const STORAGE_KEY_DATA = "trip_planner_data_v1";
+    const STORAGE_KEY_FB_CFG = "trip_planner_fb_config_v1";
+    const STORAGE_KEY_FB_ROOM = "trip_planner_fb_room_v1";
+
+    // 전역 상태 객체
+    let appState = null;
+    let activeTab = "overview";
+    let activeDayIndex = 0;
+    let selectedPersonalMemberId = null;
+    let selectedChecklistMemberId = null;
+
+    // Firebase 상태 변수
+    let fbApp = null;
+    let fbDbRef = null;
+    let isFirebaseConnected = false;
+    let isRemoteUpdate = false;
+
+    // 캔버스 상태 변수 (줌/팬 및 오프스크린 버퍼 지원)
+    let canvas, ctx;
+    let offscreenCanvas, offscreenCtx;
+    let isDrawing = false;
+    let isPanning = false;
+    let canvasTool = "draw"; // 'draw' | 'pan'
+    let penColor = "#1E293B";
+    let penSize = 5;
+    let canvasScale = 1.0;
+    let canvasOffsetX = 0;
+    let canvasOffsetY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let lastDrawPoint = null;
+
+    /**
+     * 초기 빈 데이터 상태 생성기 (샘플 데이터 없음)
+     */
+    function getInitialEmptyData() {
+      return {
+        meta: {
+          title: "",
+          startDate: "",
+          endDate: ""
+        },
+        members: [],
+        accommodation: {
+          name: "",
+          time: "",
+          address: "",
+          mapUrl: "",
+          secret: "",
+          voucherUrl: ""
+        },
+        stores: [],
+        transports: [],
+        scheduleDays: [
+          {
+            dayLabel: "Day 1",
+            items: []
+          }
+        ],
+        personalSchedules: {},
+        sharedChecklist: [],
+        personalChecklists: {},
+        expenses: [],
+        canvasDataUrl: ""
+      };
+    }
+
+    /**
+     * 토스트 메시지 표시 (alert 대체)
+     */
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "bg-inkSlate text-cardWhite px-4 py-2.5 rounded-lg shadow-md font-medium pointer-events-auto transition-opacity duration-200";
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 220);
+      }, 2400);
+    }
+
+    /**
+     * 로컬 스토리지에서 데이터 로드 (없으면 빈 초기 상태 적용)
+     */
+    function loadInitialState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_DATA);
+        if (saved) {
+          appState = JSON.parse(saved);
+        } else {
+          appState = getInitialEmptyData();
+          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
+        }
+      } catch (e) {
+        console.error("로컬 데이터 로드 오류:", e);
+        appState = getInitialEmptyData();
+      }
+
+      if (appState.members && appState.members.length > 0) {
+        selectedPersonalMemberId = appState.members[0].id;
+        selectedChecklistMemberId = appState.members[0].id;
+      } else {
+        selectedPersonalMemberId = null;
+        selectedChecklistMemberId = null;
+      }
+    }
+
+    /**
+     * 상태 저장 (로컬 스토리지 + Firebase 실시간 동기화)
+     */
+    function saveState(skipFirebase = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
+      } catch (e) {
+        console.error("로컬 저장 오류:", e);
+      }
+
+      if (!skipFirebase && isFirebaseConnected && fbDbRef && !isRemoteUpdate) {
+        fbDbRef.set(appState).catch((err) => {
+          console.error("Firebase 저장 실패:", err);
+          showToast("Firebase 동기화 중 오류가 발생했습니다.");
+        });
+      }
+    }
+
+    /**
+     * Firebase 초기화 및 연결
+     */
+    function initFirebaseFromStorage() {
+      let configObj = null;
+      let roomId = localStorage.getItem(STORAGE_KEY_FB_ROOM) || DEFAULT_ROOM_ID;
+
+      const savedCfgStr = localStorage.getItem(STORAGE_KEY_FB_CFG);
+      if (savedCfgStr) {
+        try {
+          configObj = JSON.parse(savedCfgStr);
+        } catch (e) {
+          console.error("저장된 Firebase 설정 파싱 오류:", e);
+        }
+      } else if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey) {
+        configObj = DEFAULT_FIREBASE_CONFIG;
+      }
+
+      if (configObj && configObj.apiKey && configObj.databaseURL) {
+        connectFirebase(configObj, roomId, false);
+      } else {
+        updateSyncUI(false);
+      }
+    }
+
+    function connectFirebase(configObj, roomId, notify = true) {
+      try {
+        if (fbDbRef) {
+          fbDbRef.off();
+        }
+        if (!firebase.apps.length) {
+          fbApp = firebase.initializeApp(configObj);
+        } else {
+          fbApp = firebase.app();
+        }
+
+        const safeRoom = (roomId || DEFAULT_ROOM_ID).replace(/[^a-zA-Z0-9_-]/g, "_");
+        fbDbRef = firebase.database().ref("trip_boards/" + safeRoom);
+
+        fbDbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          updateSyncUI(true, safeRoom);
+
+          if (val) {
+            isRemoteUpdate = true;
+            const emptyBase = getInitialEmptyData();
+            appState = {
+              meta: val.meta || emptyBase.meta,
+              members: val.members || [],
+              accommodation: val.accommodation || emptyBase.accommodation,
+              stores: val.stores || [],
+              transports: val.transports || [],
+              scheduleDays: val.scheduleDays || [{ dayLabel: "Day 1", items: [] }],
+              personalSchedules: val.personalSchedules || {},
+              sharedChecklist: val.sharedChecklist || [],
+              personalChecklists: val.personalChecklists || {},
+              expenses: val.expenses || [],
+              canvasDataUrl: val.canvasDataUrl || ""
+            };
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
+            renderAll();
+            loadCanvasFromState();
+            isRemoteUpdate = false;
+          } else {
+            fbDbRef.set(appState);
+          }
+        }, (error) => {
+          console.error("Firebase 리스너 오류:", error);
+          updateSyncUI(false);
+          showToast("Firebase DB 권한 또는 URL을 확인해주세요.");
+        });
+
+        isFirebaseConnected = true;
+        if (notify) showToast("Firebase 실시간 동기화가 연결되었습니다.");
+      } catch (err) {
+        console.error("Firebase 연결 예외:", err);
+        updateSyncUI(false);
+        if (notify) showToast("Firebase 설정 형식이 올바르지 않습니다.");
+      }
+    }
+
+    function saveAndConnectFirebase() {
+      const rawJson = document.getElementById("firebaseConfigInput").value.trim();
+      const roomId = document.getElementById("firebaseRoomIdInput").value.trim() || DEFAULT_ROOM_ID;
+
+      if (!rawJson) {
+        showToast("Firebase Config JSON을 입력해주세요.");
+        return;
+      }
+
+      try {
+        const cleaned = rawJson
+          .replace(/^[^{]*/, "")
+          .replace(/[^}]*$/, "")
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        const parsed = JSON.parse(cleaned);
+
+        if (!parsed.databaseURL) {
+          showToast("Realtime Database의 databaseURL 항목이 필요합니다.");
+          return;
+        }
+
+        localStorage.setItem(STORAGE_KEY_FB_CFG, JSON.stringify(parsed));
+        localStorage.setItem(STORAGE_KEY_FB_ROOM, roomId);
+        connectFirebase(parsed, roomId, true);
+        closeModal("settingsModal");
+      } catch (e) {
+        showToast("JSON 파싱 실패: 중괄호({...}) 형태의 올바른 설정을 넣어주세요.");
+      }
+    }
+
+    function disconnectFirebase() {
+      if (fbDbRef) {
+        fbDbRef.off();
+        fbDbRef = null;
+      }
+      isFirebaseConnected = false;
+      localStorage.removeItem(STORAGE_KEY_FB_CFG);
+      updateSyncUI(false);
+      showToast("Firebase 연결이 해제되었습니다. (로컬 저장 모드)");
+    }
+
+    function updateSyncUI(connected, roomName = "") {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncStatusText");
+      const badge = document.getElementById("syncStatusBadge");
+
+      if (connected) {
+        dot.className = "w-2 h-2 rounded-full bg-accentBlue inline-block";
+        text.textContent = `실시간 동기화 (${roomName})`;
+        badge.className = "badge-blue gap-1.5 py-1.5 px-3";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-inkSlate/50 inline-block";
+        text.textContent = "로컬 저장 모드";
+        badge.className = "badge-slate gap-1.5 py-1.5 px-3";
+      }
+    }
+
+    /**
+     * ==================== UI 제어 유틸리티 ====================
+     */
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = "tab-btn px-3.5 py-2 rounded-lg font-semibold whitespace-nowrap transition-colors bg-accentBlue text-cardWhite";
+        } else {
+          btn.className = "tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface";
+        }
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.add("hidden");
+      });
+      const targetPanel = document.getElementById("tab-" + tabId);
+      if (targetPanel) targetPanel.classList.remove("hidden");
+
+      if (tabId === "canvas") {
+        resizeCanvas();
+        loadCanvasFromState();
+      }
+    }
+
+    function toggleForm(formId) {
+      const el = document.getElementById(formId);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) {
+        el.classList.remove("hidden");
+        el.classList.add("flex");
+      }
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) {
+        el.classList.add("hidden");
+        el.classList.remove("flex");
+      }
+    }
+
+    function openTripMetaModal() {
+      document.getElementById("metaTitleInput").value = appState.meta.title || "";
+      document.getElementById("metaStartDateInput").value = appState.meta.startDate || "";
+      document.getElementById("metaEndDateInput").value = appState.meta.endDate || "";
+      openModal("tripMetaModal");
+    }
+
+    function saveTripMeta() {
+      const title = document.getElementById("metaTitleInput").value.trim();
+      const startDate = document.getElementById("metaStartDateInput").value;
+      const endDate = document.getElementById("metaEndDateInput").value;
+
+      appState.meta.title = title;
+      appState.meta.startDate = startDate;
+      appState.meta.endDate = endDate;
+
+      saveState();
+      renderHeaderSummary();
+      closeModal("tripMetaModal");
+      showToast("여행 기본 정보가 저장되었습니다.");
+    }
+
+    function openSettingsModal() {
+      const savedCfg = localStorage.getItem(STORAGE_KEY_FB_CFG) || "";
+      const savedRoom = localStorage.getItem(STORAGE_KEY_FB_ROOM) || DEFAULT_ROOM_ID;
+      document.getElementById("firebaseConfigInput").value = savedCfg;
+      document.getElementById("firebaseRoomIdInput").value = savedRoom;
+      openModal("settingsModal");
+    }
+
+    /**
+     * ==================== 전체 렌더링 파이프라인 ====================
+     */
+    function renderAll() {
+      renderHeaderSummary();
+      renderMembers();
+      renderAccommodation();
+      renderStores();
+      renderTransports();
+      renderSchedule();
+      renderPersonalScheduleSection();
+      renderChecklists();
+      renderBudgetAndSettlement();
+    }
+
+    function renderHeaderSummary() {
+      const meta = appState.meta || {};
+      document.getElementById("tripTitleDisplay").textContent = meta.title || "새 여행 계획 (제목 입력)";
+
+      const start = meta.startDate || "";
+      const end = meta.endDate || "";
+      document.getElementById("tripDateDisplay").textContent =
+        start && end ? `일정: ${start} ~ ${end}` : start ? `일정: ${start}` : "일정: 날짜 미정";
+
+      // D-Day 계산
+      const ddayBadge = document.getElementById("ddayBadge");
+      if (start) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const target = new Date(start + "T00:00:00");
+        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) ddayBadge.textContent = `D-${diffDays}`;
+        else if (diffDays === 0) ddayBadge.textContent = "D-Day (오늘 출발)";
+        else ddayBadge.textContent = `D+${Math.abs(diffDays)}`;
+      } else {
+        ddayBadge.textContent = "일정 미정";
+      }
+
+      const memberCount = (appState.members || []).length;
+      document.getElementById("tripMemberCountDisplay").textContent = `참가 인원: ${memberCount}명`;
+
+      const totalExp = (appState.expenses || []).reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+      document.getElementById("tripBudgetSummaryDisplay").textContent = `총 지출: ${totalExp.toLocaleString()}원`;
+    }
+
+    /**
+     * ==================== 1. 참가 인원 & 역할 분담 ====================
+     */
+    function renderMembers() {
+      const listEl = document.getElementById("memberList");
+      const datalistEl = document.getElementById("memberDatalist");
+      const members = appState.members || [];
+
+      if (members.length === 0) {
+        selectedPersonalMemberId = null;
+        selectedChecklistMemberId = null;
+        listEl.innerHTML = `<div class="col-span-full text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 참가 인원이 없습니다. 우측 상단에서 인원을 추가해 주세요.</div>`;
+        datalistEl.innerHTML = "";
+        return;
+      }
+
+      if (!members.some((m) => m.id === selectedPersonalMemberId)) {
+        selectedPersonalMemberId = members[0].id;
+      }
+      if (!members.some((m) => m.id === selectedChecklistMemberId)) {
+        selectedChecklistMemberId = members[0].id;
+      }
+
+      listEl.innerHTML = members
+        .map(
+          (m) => `
+          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-inkSlate">${escapeHtml(m.name)}</span>
+                <span class="badge-blue">${escapeHtml(m.role || "참가자")}</span>
+              </div>
+              <p class="text-inkSlate/75">${escapeHtml(m.phone || "연락처 미등록")}</p>
+            </div>
+            <button onclick="deleteMember('${m.id}')" class="btn-ghost text-inkSlate/60 hover:text-inkSlate" title="삭제">
+              삭제
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      datalistEl.innerHTML = members.map((m) => `<option value="${escapeHtml(m.name)}"></option>`).join("");
+    }
+
+    function addMember() {
+      const name = document.getElementById("memberNameInput").value.trim();
+      const role = document.getElementById("memberRoleInput").value.trim();
+      const phone = document.getElementById("memberPhoneInput").value.trim();
+
+      if (!name) {
+        showToast("참가자 이름을 입력해주세요.");
+        return;
+      }
+
+      const newId = "m_" + Date.now();
+      appState.members.push({ id: newId, name, role: role || "참가자", phone });
+
+      document.getElementById("memberNameInput").value = "";
+      document.getElementById("memberRoleInput").value = "";
+      document.getElementById("memberPhoneInput").value = "";
+      toggleForm("memberFormWrap");
+
+      saveState();
+      renderAll();
+      showToast(`${name}님이 추가되었습니다.`);
+    }
+
+    function deleteMember(id) {
+      appState.members = appState.members.filter((m) => m.id !== id);
+      saveState();
+      renderAll();
+      showToast("인원이 삭제되었습니다.");
+    }
+
+    /**
+     * ==================== 2. 숙소 & 예약 바우처 ====================
+     */
+    function renderAccommodation() {
+      const acc = appState.accommodation || {};
+      document.getElementById("accNameView").textContent = acc.name || "미등록";
+      document.getElementById("accTimeView").textContent = acc.time || "미등록";
+
+      const addrBtn = document.getElementById("accAddressView");
+      addrBtn.textContent = acc.address || "주소를 등록해주세요";
+
+      const mapLink = document.getElementById("accMapLinkView");
+      if (acc.mapUrl) {
+        mapLink.href = acc.mapUrl;
+        mapLink.classList.remove("hidden");
+      } else {
+        mapLink.classList.add("hidden");
+      }
+
+      document.getElementById("accSecretView").textContent = acc.secret || "미등록";
+
+      const voucherText = document.getElementById("accVoucherTextView");
+      const voucherBtn = document.getElementById("accVoucherBtnView");
+      if (acc.voucherUrl) {
+        voucherText.textContent = "예약 링크 등록됨";
+        voucherBtn.href = acc.voucherUrl;
+        voucherBtn.classList.remove("hidden");
+      } else {
+        voucherText.textContent = "링크 없음";
+        voucherBtn.classList.add("hidden");
+      }
+    }
+
+    function toggleAccommodationEdit(forceState) {
+      const viewMode = document.getElementById("accViewMode");
+      const editMode = document.getElementById("accEditMode");
+      const isCurrentlyHidden = editMode.classList.contains("hidden");
+      const showEdit = typeof forceState === "boolean" ? forceState : isCurrentlyHidden;
+
+      if (showEdit) {
+        const acc = appState.accommodation || {};
+        document.getElementById("accNameInput").value = acc.name || "";
+        document.getElementById("accTimeInput").value = acc.time || "";
+        document.getElementById("accAddressInput").value = acc.address || "";
+        document.getElementById("accMapUrlInput").value = acc.mapUrl || "";
+        document.getElementById("accSecretInput").value = acc.secret || "";
+        document.getElementById("accVoucherUrlInput").value = acc.voucherUrl || "";
+
+        viewMode.classList.add("hidden");
+        editMode.classList.remove("hidden");
+      } else {
+        viewMode.classList.remove("hidden");
+        editMode.classList.add("hidden");
+      }
+    }
+
+    function saveAccommodation() {
+      appState.accommodation = {
+        name: document.getElementById("accNameInput").value.trim(),
+        time: document.getElementById("accTimeInput").value.trim(),
+        address: document.getElementById("accAddressInput").value.trim(),
+        mapUrl: document.getElementById("accMapUrlInput").value.trim(),
+        secret: document.getElementById("accSecretInput").value.trim(),
+        voucherUrl: document.getElementById("accVoucherUrlInput").value.trim()
+      };
+      saveState();
+      renderAccommodation();
+      toggleAccommodationEdit(false);
+      showToast("숙소 정보가 저장되었습니다.");
+    }
+
+    function copyAccommodationAddress() {
+      const addr = (appState.accommodation || {}).address;
+      if (!addr) {
+        showToast("복사할 숙소 주소가 없습니다.");
+        return;
+      }
+      copyTextFallback(addr);
+    }
+
+    function copyTextFallback(text) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast("클립보드에 복사되었습니다: " + text);
+      } catch (err) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    /**
+     * ==================== 3. 주변 마트 & 편의점 ====================
+     */
+    function renderStores() {
+      const listEl = document.getElementById("storeList");
+      const stores = appState.stores || [];
+
+      if (stores.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 마트나 편의점이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = stores
+        .map(
+          (st) => `
+          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="${st.type === "마트" ? "badge-blue" : "badge-slate"}">${escapeHtml(st.type)}</span>
+                <span class="font-bold text-inkSlate">${escapeHtml(st.name)}</span>
+              </div>
+              <p class="text-inkSlate/75">${escapeHtml(st.note || "메모 없음")}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${
+                st.url
+                  ? `<a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-1 px-2.5">지도</a>`
+                  : ""
+              }
+              <button onclick="deleteStore('${st.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function addStore() {
+      const type = document.getElementById("storeTypeInput").value;
+      const name = document.getElementById("storeNameInput").value.trim();
+      const note = document.getElementById("storeNoteInput").value.trim();
+      const url = document.getElementById("storeUrlInput").value.trim();
+
+      if (!name) {
+        showToast("마트 또는 편의점 이름을 입력해주세요.");
+        return;
+      }
+
+      appState.stores.push({
+        id: "st_" + Date.now(),
+        type,
+        name,
+        note,
+        url
+      });
+
+      document.getElementById("storeNameInput").value = "";
+      document.getElementById("storeNoteInput").value = "";
+      document.getElementById("storeUrlInput").value = "";
+      toggleForm("storeFormWrap");
+
+      saveState();
+      renderStores();
+      showToast("주변 장소가 등록되었습니다.");
+    }
+
+    function deleteStore(id) {
+      appState.stores = appState.stores.filter((s) => s.id !== id);
+      saveState();
+      renderStores();
+    }
+
+    /**
+     * ==================== 4. 인원별 개별 교통편 ====================
+     */
+    function renderTransports() {
+      const listEl = document.getElementById("transportList");
+      const list = [...(appState.transports || [])].sort((a, b) =>
+        (a.arrivalTime || "99:99").localeCompare(b.arrivalTime || "99:99")
+      );
+
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 개별 교통편이 없습니다. 우측 상단에서 등록해주세요.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = list
+        .map(
+          (tr) => `
+          <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-inkSlate">${escapeHtml(tr.person)}</span>
+                <span class="badge-blue">${escapeHtml(tr.method)}</span>
+                <span class="badge-slate">도착 예정 ${escapeHtml(tr.arrivalTime || "미정")}</span>
+              </div>
+              <div class="text-inkSlate">
+                <span class="font-medium">${escapeHtml(tr.origin || "출발지 미정")}</span>
+                <span class="mx-1.5 text-inkSlate/50">→</span>
+                <span class="font-semibold text-accentBlue">${escapeHtml(tr.dest || "도착지 미정")}</span>
+              </div>
+              ${tr.note ? `<p class="text-inkSlate/75">메모: ${escapeHtml(tr.note)}</p>` : ""}
+            </div>
+            <button onclick="deleteTransport('${tr.id}')" class="btn-ghost text-inkSlate/60 self-end sm:self-center">
+              삭제
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function addTransport() {
+      const person = document.getElementById("trPersonInput").value.trim();
+      const method = document.getElementById("trMethodInput").value;
+      const arrivalTime = document.getElementById("trArrivalTimeInput").value;
+      const origin = document.getElementById("trOriginInput").value.trim();
+      const dest = document.getElementById("trDestInput").value.trim();
+      const note = document.getElementById("trNoteInput").value.trim();
+
+      if (!person) {
+        showToast("탑승자 또는 운전자 이름을 입력해주세요.");
+        return;
+      }
+
+      appState.transports.push({
+        id: "tr_" + Date.now(),
+        person,
+        method,
+        arrivalTime,
+        origin,
+        dest,
+        note
+      });
+
+      document.getElementById("trPersonInput").value = "";
+      document.getElementById("trArrivalTimeInput").value = "";
+      document.getElementById("trOriginInput").value = "";
+      document.getElementById("trDestInput").value = "";
+      document.getElementById("trNoteInput").value = "";
+      toggleForm("transportFormWrap");
+
+      saveState();
+      renderTransports();
+      showToast(`${person}님의 교통편이 등록되었습니다.`);
+    }
+
+    function deleteTransport(id) {
+      appState.transports = appState.transports.filter((t) => t.id !== id);
+      saveState();
+      renderTransports();
+    }
+
+    /**
+     * ==================== 5. 공통 시간표 & 개인 일정 ====================
+     */
+    function renderSchedule() {
+      const days = appState.scheduleDays || [];
+      if (days.length === 0) {
+        appState.scheduleDays = [{ dayLabel: "Day 1", items: [] }];
+      }
+      if (activeDayIndex >= appState.scheduleDays.length) {
+        activeDayIndex = 0;
+      }
+
+      const dayTabsEl = document.getElementById("dayTabsContainer");
+      dayTabsEl.innerHTML = appState.scheduleDays
+        .map(
+          (d, idx) => `
+          <button onclick="selectDay(${idx})" class="px-3.5 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors ${
+            idx === activeDayIndex
+              ? "bg-accentBlue text-cardWhite"
+              : "bg-bgSurface text-inkSlate hover:bg-inkSlate/10"
+          }">
+            ${escapeHtml(d.dayLabel)}
+          </button>
+        `
+        )
+        .join("");
+
+      const currentDay = appState.scheduleDays[activeDayIndex];
+      const items = [...(currentDay.items || [])].sort((a, b) =>
+        (a.time || "99:99").localeCompare(b.time || "99:99")
+      );
+
+      const listEl = document.getElementById("scheduleList");
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">${escapeHtml(
+          currentDay.dayLabel
+        )}에 등록된 공통 일정이 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map(
+          (item) => `
+          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <span class="badge-blue shrink-0 mt-0.5">${escapeHtml(item.time || "시간미정")}</span>
+              <div class="space-y-0.5">
+                <div class="font-bold text-inkSlate">
+                  ${escapeHtml(item.title)}
+                  ${item.place ? `<span class="font-medium text-accentBlue ml-1.5">@ ${escapeHtml(item.place)}</span>` : ""}
+                </div>
+                ${item.memo ? `<p class="text-inkSlate/75">${escapeHtml(item.memo)}</p>` : ""}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
+              ${
+                item.url
+                  ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-1 px-2.5">링크</a>`
+                  : ""
+              }
+              <button onclick="deleteScheduleItem('${item.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function selectDay(idx) {
+      activeDayIndex = idx;
+      renderSchedule();
+    }
+
+    function addDay() {
+      const nextNum = (appState.scheduleDays || []).length + 1;
+      appState.scheduleDays.push({
+        dayLabel: `Day ${nextNum}`,
+        items: []
+      });
+      activeDayIndex = appState.scheduleDays.length - 1;
+      saveState();
+      renderSchedule();
+      showToast(`Day ${nextNum} 탭이 추가되었습니다.`);
+    }
+
+    function deleteCurrentDay() {
+      if (appState.scheduleDays.length <= 1) {
+        showToast("최소 1개의 일차는 유지되어야 합니다.");
+        return;
+      }
+      appState.scheduleDays.splice(activeDayIndex, 1);
+      appState.scheduleDays.forEach((d, i) => {
+        d.dayLabel = `Day ${i + 1}`;
+      });
+      activeDayIndex = Math.max(0, activeDayIndex - 1);
+      saveState();
+      renderSchedule();
+      showToast("일차가 삭제되었습니다.");
+    }
+
+    function addScheduleItem() {
+      const time = document.getElementById("schTimeInput").value;
+      const title = document.getElementById("schTitleInput").value.trim();
+      const place = document.getElementById("schPlaceInput").value.trim();
+      const memo = document.getElementById("schMemoInput").value.trim();
+      const url = document.getElementById("schUrlInput").value.trim();
+
+      if (!title) {
+        showToast("일정 내용을 입력해주세요.");
+        return;
+      }
+
+      if (!appState.scheduleDays[activeDayIndex].items) {
+        appState.scheduleDays[activeDayIndex].items = [];
+      }
+
+      appState.scheduleDays[activeDayIndex].items.push({
+        id: "sch_" + Date.now(),
+        time,
+        title,
+        place,
+        memo,
+        url
+      });
+
+      document.getElementById("schTimeInput").value = "";
+      document.getElementById("schTitleInput").value = "";
+      document.getElementById("schPlaceInput").value = "";
+      document.getElementById("schMemoInput").value = "";
+      document.getElementById("schUrlInput").value = "";
+      toggleForm("scheduleFormWrap");
+
+      saveState();
+      renderSchedule();
+      showToast("공통 일정이 추가되었습니다.");
+    }
+
+    function deleteScheduleItem(itemId) {
+      const day = appState.scheduleDays[activeDayIndex];
+      day.items = (day.items || []).filter((i) => i.id !== itemId);
+      saveState();
+      renderSchedule();
+    }
+
+    /* 각자 개인 일정 */
+    function renderPersonalScheduleSection() {
+      const members = appState.members || [];
+      const tabsEl = document.getElementById("personalMemberTabs");
+      const listEl = document.getElementById("personalScheduleList");
+
+      if (members.length === 0) {
+        tabsEl.innerHTML = `<span class="text-inkSlate/60">먼저 [개요 & 숙소] 탭에서 참가 인원을 추가해주세요.</span>`;
+        listEl.innerHTML = "";
+        return;
+      }
+
+      if (!selectedPersonalMemberId || !members.some((m) => m.id === selectedPersonalMemberId)) {
+        selectedPersonalMemberId = members[0].id;
+      }
+
+      tabsEl.innerHTML = members
+        .map(
+          (m) => `
+          <button onclick="selectPersonalMember('${m.id}')" class="px-3.5 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors ${
+            m.id === selectedPersonalMemberId
+              ? "bg-accentBlue text-cardWhite"
+              : "bg-bgSurface text-inkSlate hover:bg-inkSlate/10"
+          }">
+            ${escapeHtml(m.name)}
+          </button>
+        `
+        )
+        .join("");
+
+      const pItems = (appState.personalSchedules || {})[selectedPersonalMemberId] || [];
+      if (pItems.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 개인 일정이 없습니다. 자유시간 계획이나 개인 메모를 적어보세요.</div>`;
+        return;
+      }
+
+      const sorted = [...pItems].sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+      listEl.innerHTML = sorted
+        .map(
+          (item) => `
+          <div class="bg-bgSurface px-3.5 py-2.5 rounded-xl border border-inkSlate/10 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              ${item.time ? `<span class="badge-slate">${escapeHtml(item.time)}</span>` : ""}
+              <span class="text-inkSlate">${escapeHtml(item.content)}</span>
+            </div>
+            <button onclick="deletePersonalSchedule('${item.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function selectPersonalMember(memberId) {
+      selectedPersonalMemberId = memberId;
+      renderPersonalScheduleSection();
+    }
+
+    function addPersonalSchedule() {
+      if (!selectedPersonalMemberId) {
+        showToast("참가 인원을 먼저 등록해주세요.");
+        return;
+      }
+      const time = document.getElementById("pSchTimeInput").value;
+      const content = document.getElementById("pSchContentInput").value.trim();
+
+      if (!content) {
+        showToast("개인 일정 내용을 입력해주세요.");
+        return;
+      }
+
+      if (!appState.personalSchedules) appState.personalSchedules = {};
+      if (!appState.personalSchedules[selectedPersonalMemberId]) {
+        appState.personalSchedules[selectedPersonalMemberId] = [];
+      }
+
+      appState.personalSchedules[selectedPersonalMemberId].push({
+        id: "psch_" + Date.now(),
+        time,
+        content
+      });
+
+      document.getElementById("pSchTimeInput").value = "";
+      document.getElementById("pSchContentInput").value = "";
+
+      saveState();
+      renderPersonalScheduleSection();
+    }
+
+    function deletePersonalSchedule(itemId) {
+      if (!selectedPersonalMemberId) return;
+      appState.personalSchedules[selectedPersonalMemberId] = (
+        appState.personalSchedules[selectedPersonalMemberId] || []
+      ).filter((i) => i.id !== itemId);
+      saveState();
+      renderPersonalScheduleSection();
+    }
+
+    /**
+     * ==================== 6. 준비물 체크리스트 ====================
+     */
+    function addQuickChecklistMember() {
+      const input = document.getElementById("quickChecklistMemberInput");
+      const name = input.value.trim();
+      if (!name) {
+        showToast("추가할 참가자 이름을 입력해주세요.");
+        return;
+      }
+      if ((appState.members || []).some((m) => m.name === name)) {
+        showToast("이미 등록된 참가자 이름입니다.");
+        return;
+      }
+
+      const newId = "m_" + Date.now();
+      appState.members.push({
+        id: newId,
+        name,
+        role: "참가자",
+        phone: ""
+      });
+      selectedChecklistMemberId = newId;
+      input.value = "";
+      saveState();
+      renderAll();
+      showToast(`${name}님이 참가 인원으로 추가되었습니다.`);
+    }
+
+    function renderChecklists() {
+      const members = appState.members || [];
+
+      // 상단 참가 인원 배지 현황
+      const summaryBadgesEl = document.getElementById("checklistMemberSummaryBadges");
+      if (summaryBadgesEl) {
+        if (members.length === 0) {
+          summaryBadgesEl.innerHTML = `<span class="text-inkSlate/60">등록된 참가 인원이 없습니다. 위 입력창에서 참가 인원을 추가해주세요.</span>`;
+        } else {
+          summaryBadgesEl.innerHTML = members
+            .map((m) => {
+              const items = (appState.personalChecklists || {})[m.id] || [];
+              const doneCount = items.filter((i) => i.checked).length;
+              return `
+                <span class="badge-slate gap-2 py-1.5 px-3">
+                  <span>${escapeHtml(m.name)} (${doneCount}/${items.length})</span>
+                  <button type="button" onclick="deleteMember('${m.id}')" class="text-inkSlate/60 hover:text-inkSlate font-bold" title="인원 삭제">×</button>
+                </span>
+              `;
+            })
+            .join("");
+        }
+      }
+
+      // 1. 공용 준비물
+      const sharedEl = document.getElementById("sharedChecklist");
+      const shared = appState.sharedChecklist || [];
+
+      if (shared.length === 0) {
+        sharedEl.innerHTML = `<div class="text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 공용 준비물이 없습니다. 위 입력창에서 추가해보세요.</div>`;
+      } else {
+        sharedEl.innerHTML = shared
+          .map(
+            (item) => `
+            <div class="bg-bgSurface px-3.5 py-2.5 rounded-xl border border-inkSlate/10 flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleSharedItem('${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
+                <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate font-medium"}">${escapeHtml(
+              item.text
+            )}</span>
+                ${item.assignee ? `<span class="badge-blue ml-auto">${escapeHtml(item.assignee)}</span>` : ""}
+              </label>
+              <button onclick="deleteSharedItem('${item.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      // 2. 개인 준비물 (인원별 개별 작성 카드)
+      const tabsEl = document.getElementById("checklistMemberTabs");
+      const cardsEl = document.getElementById("personalChecklistCards");
+
+      if (members.length === 0) {
+        tabsEl.innerHTML = `<span class="text-inkSlate/60">상단에서 참가 인원을 추가하면 인원별 작성 칸이 열립니다.</span>`;
+        cardsEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">참가 인원을 먼저 추가해주세요.</div>`;
+        return;
+      }
+
+      if (!selectedChecklistMemberId || !members.some((m) => m.id === selectedChecklistMemberId)) {
+        selectedChecklistMemberId = members[0].id;
+      }
+
+      tabsEl.innerHTML = `
+        <button onclick="selectChecklistMember('ALL')" class="px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors ${
+          selectedChecklistMemberId === "ALL"
+            ? "bg-accentBlue text-cardWhite"
+            : "bg-bgSurface text-inkSlate hover:bg-inkSlate/10"
+        }">
+          전체 인원 보기
+        </button>
+        ${members
+          .map(
+            (m) => `
+            <button onclick="selectChecklistMember('${m.id}')" class="px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition-colors ${
+              m.id === selectedChecklistMemberId
+                ? "bg-accentBlue text-cardWhite"
+                : "bg-bgSurface text-inkSlate hover:bg-inkSlate/10"
+            }">
+              ${escapeHtml(m.name)}
+            </button>
+          `
+          )
+          .join("")}
+      `;
+
+      const targetMembers =
+        selectedChecklistMemberId === "ALL"
+          ? members
+          : members.filter((m) => m.id === selectedChecklistMemberId);
+
+      cardsEl.innerHTML = targetMembers
+        .map((m) => {
+          const pList = (appState.personalChecklists || {})[m.id] || [];
+          const doneCount = pList.filter((i) => i.checked).length;
+
+          return `
+            <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/12 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-inkSlate">${escapeHtml(m.name)}의 준비물</span>
+                  <span class="badge-blue">${doneCount} / ${pList.length} 완료</span>
+                </div>
+                <button onclick="applyDefaultPersonalItemsForMember('${m.id}')" class="btn-ghost text-accentBlue py-0.5 px-2">
+                  + 기본템
+                </button>
+              </div>
+
+              <div class="flex gap-2">
+                <input
+                  type="text"
+                  id="personalItemInput_${m.id}"
+                  class="input-base bg-cardWhite flex-1"
+                  placeholder="${escapeHtml(m.name)}님 개인 준비물 입력"
+                  onkeydown="if(event.key==='Enter') addPersonalItemForMember('${m.id}')"
+                />
+                <button onclick="addPersonalItemForMember('${m.id}')" class="btn-primary whitespace-nowrap">추가</button>
+              </div>
+
+              <div class="space-y-2">
+                ${
+                  pList.length === 0
+                    ? `<div class="text-center py-4 text-inkSlate/55 bg-cardWhite rounded-lg border border-inkSlate/10">아직 등록된 개인 준비물이 없습니다.</div>`
+                    : pList
+                        .map(
+                          (item) => `
+                          <div class="bg-cardWhite px-3 py-2 rounded-lg border border-inkSlate/10 flex items-center justify-between gap-2">
+                            <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="togglePersonalItemForMember('${m.id}', '${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
+                              <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate"}">${escapeHtml(item.text)}</span>
+                            </label>
+                            <button onclick="deletePersonalItemForMember('${m.id}', '${item.id}')" class="btn-ghost text-inkSlate/60 py-0.5 px-2">삭제</button>
+                          </div>
+                        `
+                        )
+                        .join("")
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function addSharedItem() {
+      const text = document.getElementById("sharedItemInput").value.trim();
+      const assignee = document.getElementById("sharedAssigneeInput").value.trim();
+      if (!text) {
+        showToast("공용 준비물 이름을 입력해주세요.");
+        return;
+      }
+      appState.sharedChecklist.push({
+        id: "sh_" + Date.now(),
+        text,
+        assignee,
+        checked: false
+      });
+      document.getElementById("sharedItemInput").value = "";
+      document.getElementById("sharedAssigneeInput").value = "";
+      saveState();
+      renderChecklists();
+    }
+
+    function toggleSharedItem(id) {
+      const target = appState.sharedChecklist.find((i) => i.id === id);
+      if (target) target.checked = !target.checked;
+      saveState();
+      renderChecklists();
+    }
+
+    function deleteSharedItem(id) {
+      appState.sharedChecklist = appState.sharedChecklist.filter((i) => i.id !== id);
+      saveState();
+      renderChecklists();
+    }
+
+    function selectChecklistMember(memberId) {
+      selectedChecklistMemberId = memberId;
+      renderChecklists();
+    }
+
+    function addPersonalItemForMember(memberId) {
+      const inputEl = document.getElementById("personalItemInput_" + memberId);
+      if (!inputEl) return;
+      const text = inputEl.value.trim();
+      if (!text) {
+        showToast("준비물 이름을 입력해주세요.");
+        return;
+      }
+      if (!appState.personalChecklists) appState.personalChecklists = {};
+      if (!appState.personalChecklists[memberId]) {
+        appState.personalChecklists[memberId] = [];
+      }
+      appState.personalChecklists[memberId].push({
+        id: "pi_" + Date.now(),
+        text,
+        checked: false
+      });
+      inputEl.value = "";
+      saveState();
+      renderChecklists();
+    }
+
+    function togglePersonalItemForMember(memberId, itemId) {
+      const list = (appState.personalChecklists || {})[memberId] || [];
+      const target = list.find((i) => i.id === itemId);
+      if (target) target.checked = !target.checked;
+      saveState();
+      renderChecklists();
+    }
+
+    function deletePersonalItemForMember(memberId, itemId) {
+      if (!appState.personalChecklists || !appState.personalChecklists[memberId]) return;
+      appState.personalChecklists[memberId] = appState.personalChecklists[memberId].filter((i) => i.id !== itemId);
+      saveState();
+      renderChecklists();
+    }
+
+    function applyDefaultPersonalItemsForMember(memberId) {
+      const defaults = ["신분증 / 지갑", "휴대폰 충전기 & 보조배터리", "세면도구 & 수건", "여벌 옷 & 속옷", "개인 상비약"];
+      if (!appState.personalChecklists) appState.personalChecklists = {};
+      if (!appState.personalChecklists[memberId]) {
+        appState.personalChecklists[memberId] = [];
+      }
+
+      const existingTexts = new Set(appState.personalChecklists[memberId].map((i) => i.text));
+      defaults.forEach((txt, idx) => {
+        if (!existingTexts.has(txt)) {
+          appState.personalChecklists[memberId].push({
+            id: "pi_def_" + Date.now() + "_" + idx,
+            text: txt,
+            checked: false
+          });
+        }
+      });
+
+      saveState();
+      renderChecklists();
+      showToast("기본 준비물 항목이 추가되었습니다.");
+    }
+
+    function applyDefaultPersonalItems() {
+      const members = appState.members || [];
+      if (members.length === 0) {
+        showToast("참가 인원을 먼저 등록해주세요.");
+        return;
+      }
+      if (selectedChecklistMemberId === "ALL") {
+        members.forEach((m) => applyDefaultPersonalItemsForMember(m.id));
+        return;
+      }
+      const targetId = selectedChecklistMemberId || members[0].id;
+      applyDefaultPersonalItemsForMember(targetId);
+    }
+
+    /**
+     * ==================== 7. 예상 비용 & 자동 N빵 정산 ====================
+     */
+    function addQuickBudgetMember() {
+      const input = document.getElementById("quickBudgetMemberInput");
+      const name = input.value.trim();
+      if (!name) {
+        showToast("등록할 인원 이름을 입력해주세요.");
+        return;
+      }
+      if ((appState.members || []).some((m) => m.name === name)) {
+        showToast("이미 등록된 이름입니다.");
+        return;
+      }
+
+      appState.members.push({
+        id: "m_" + Date.now(),
+        name,
+        role: "정산참여",
+        phone: ""
+      });
+      input.value = "";
+      saveState();
+      renderAll();
+      showToast(`${name}님이 N빵 인원으로 등록되었습니다.`);
+    }
+
+    function recalculateSettlementWithToast() {
+      renderBudgetAndSettlement();
+      showToast("N빵 정산 금액을 최신 내역 기준으로 다시 계산했습니다.");
+    }
+
+    function toggleAllExpParticipants() {
+      const checkboxes = Array.from(document.querySelectorAll(".exp-part-chk"));
+      if (checkboxes.length === 0) return;
+      const allChecked = checkboxes.every((chk) => chk.checked);
+      checkboxes.forEach((chk) => (chk.checked = !allChecked));
+    }
+
+    function renderBudgetAndSettlement() {
+      const members = appState.members || [];
+      const expenses = appState.expenses || [];
+
+      // 상단 N빵 인원 배지 리스트 렌더링
+      const memberBadgesEl = document.getElementById("budgetMemberBadges");
+      if (members.length === 0) {
+        memberBadgesEl.innerHTML = `<span class="text-inkSlate/60">아직 등록된 N빵 인원이 없습니다. 위 입력창에서 이름을 등록해 주세요.</span>`;
+      } else {
+        memberBadgesEl.innerHTML = members
+          .map(
+            (m) => `
+            <span class="badge-slate gap-2 py-1.5 px-3">
+              <span>${escapeHtml(m.name)}</span>
+              <button type="button" onclick="deleteMember('${m.id}')" class="text-inkSlate/60 hover:text-inkSlate font-bold" title="인원 삭제">×</button>
+            </span>
+          `
+          )
+          .join("");
+      }
+
+      const payerInput = document.getElementById("expPayerInput");
+      const checkboxesDiv = document.getElementById("expParticipantsCheckboxes");
+
+      if (members.length === 0) {
+        if (payerInput && !payerInput.value) {
+          payerInput.placeholder = "결제자 이름 입력 (인원 먼저 등록 권장)";
+        }
+        checkboxesDiv.innerHTML = `<span class="text-inkSlate/60">위 'N빵 정산 인원 등록'에서 인원을 먼저 등록하면 체크박스가 생성됩니다.</span>`;
+      } else {
+        if (payerInput && !payerInput.value) {
+          payerInput.value = members[0].name;
+        }
+        checkboxesDiv.innerHTML = members
+          .map(
+            (m) => `
+            <label class="inline-flex items-center gap-1.5 bg-cardWhite px-3 py-1.5 rounded-lg border border-inkSlate/15 cursor-pointer">
+              <input type="checkbox" value="${escapeHtml(m.name)}" checked class="exp-part-chk accent-[#2563EB]" />
+              <span>${escapeHtml(m.name)}</span>
+            </label>
+          `
+          )
+          .join("");
+      }
+
+      const totalAmount = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const perPerson = members.length > 0 ? Math.round(totalAmount / members.length) : 0;
+
+      document.getElementById("totalExpenseVal").textContent = `${totalAmount.toLocaleString()}원`;
+      document.getElementById("perPersonExpenseVal").textContent = `${perPerson.toLocaleString()}원`;
+      document.getElementById("expenseCountVal").textContent = `${expenses.length}건`;
+
+      const expListEl = document.getElementById("expenseList");
+      if (expenses.length === 0) {
+        expListEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 지출 내역이 없습니다. 위 폼에서 비용을 추가해 주세요.</div>`;
+      } else {
+        expListEl.innerHTML = expenses
+          .map(
+            (e) => `
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge-slate">${escapeHtml(e.category)}</span>
+                  <span class="font-bold text-inkSlate">${escapeHtml(e.title)}</span>
+                  <span class="font-bold text-accentBlue">${Number(e.amount).toLocaleString()}원</span>
+                </div>
+                <p class="text-inkSlate/75">
+                  결제자: <strong class="text-inkSlate">${escapeHtml(e.payer)}</strong> · 정산 대상(${(e.participants || []).length}명): ${escapeHtml(
+              (e.participants || []).join(", ")
+            )}
+                </p>
+              </div>
+              <button onclick="deleteExpense('${e.id}')" class="btn-ghost text-inkSlate/60 self-end sm:self-center">삭제</button>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      calculateAndRenderSettlement(expenses, members);
+    }
+
+    function calculateAndRenderSettlement(expenses, members) {
+      const resultEl = document.getElementById("settlementResultList");
+      const balanceSummaryEl = document.getElementById("memberBalanceSummary");
+
+      if (expenses.length === 0 && members.length === 0) {
+        balanceSummaryEl.innerHTML = "";
+        resultEl.innerHTML = `<div class="col-span-full text-center py-5 text-inkSlate/60 bg-bgSurface rounded-xl">지출 내역과 참가 인원이 등록되면 자동 정산 내역이 계산됩니다.</div>`;
+        return;
+      }
+
+      const balances = {};
+      const paidTotals = {};
+      const shareTotals = {};
+      members.forEach((m) => {
+        balances[m.name] = 0;
+        paidTotals[m.name] = 0;
+        shareTotals[m.name] = 0;
+      });
+
+      expenses.forEach((exp) => {
+        const amount = Number(exp.amount) || 0;
+        const payer = exp.payer;
+        const parts = exp.participants && exp.participants.length > 0 ? exp.participants : members.map((m) => m.name);
+
+        if (balances[payer] === undefined) {
+          balances[payer] = 0;
+          paidTotals[payer] = 0;
+          shareTotals[payer] = 0;
+        }
+        balances[payer] += amount;
+        paidTotals[payer] += amount;
+
+        if (parts.length > 0) {
+          const share = amount / parts.length;
+          parts.forEach((pName) => {
+            if (balances[pName] === undefined) {
+              balances[pName] = 0;
+              paidTotals[pName] = 0;
+              shareTotals[pName] = 0;
+            }
+            balances[pName] -= share;
+            shareTotals[pName] += share;
+          });
+        }
+      });
+
+      // 개인별 지불/부담/차액 요약 카드 렌더링
+      const allNames = Object.keys(balances);
+      if (allNames.length > 0) {
+        balanceSummaryEl.innerHTML = allNames
+          .map((name) => {
+            const paid = Math.round(paidTotals[name] || 0);
+            const share = Math.round(shareTotals[name] || 0);
+            const diff = Math.round(balances[name] || 0);
+            const diffText =
+              diff > 10
+                ? `+${diff.toLocaleString()}원 받음`
+                : diff < -10
+                ? `${Math.abs(diff).toLocaleString()}원 보냄`
+                : "정산 완료 (0원)";
+            return `
+              <div class="bg-bgSurface p-3 rounded-xl border border-inkSlate/10 flex flex-col justify-between gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-inkSlate">${escapeHtml(name)}</span>
+                  <span class="${diff > 10 ? "badge-blue" : "badge-slate"}">${diffText}</span>
+                </div>
+                <div class="text-inkSlate/70 flex justify-between">
+                  <span>결제: ${paid.toLocaleString()}원</span>
+                  <span>부담: ${share.toLocaleString()}원</span>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } else {
+        balanceSummaryEl.innerHTML = "";
+      }
+
+      if (expenses.length === 0) {
+        resultEl.innerHTML = `<div class="col-span-full text-center py-5 text-inkSlate/60 bg-bgSurface rounded-xl">지출 내역을 추가하면 송금 가이드가 표시됩니다.</div>`;
+        return;
+      }
+
+      const debtors = [];
+      const creditors = [];
+
+      Object.entries(balances).forEach(([name, bal]) => {
+        const rounded = Math.round(bal);
+        if (rounded < -10) debtors.push({ name, amount: -rounded });
+        else if (rounded > 10) creditors.push({ name, amount: rounded });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0;
+      let j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const sendAmt = Math.min(debtors[i].amount, creditors[j].amount);
+        if (sendAmt > 0) {
+          transfers.push({
+            from: debtors[i].name,
+            to: creditors[j].name,
+            amount: Math.round(sendAmt)
+          });
+        }
+        debtors[i].amount -= sendAmt;
+        creditors[j].amount -= sendAmt;
+
+        if (debtors[i].amount <= 10) i++;
+        if (creditors[j].amount <= 10) j++;
+      }
+
+      if (transfers.length === 0) {
+        resultEl.innerHTML = `<div class="col-span-full text-center py-5 text-inkSlate/70 bg-bgSurface rounded-xl">정산할 차액이 없습니다. (모두 동일하게 부담 완료)</div>`;
+        return;
+      }
+
+      resultEl.innerHTML = transfers
+        .map(
+          (t) => `
+          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-center justify-between">
+            <div>
+              <span class="font-bold text-inkSlate">${escapeHtml(t.from)}</span>
+              <span class="mx-1.5 text-inkSlate/60">→</span>
+              <span class="font-bold text-accentBlue">${escapeHtml(t.to)}</span>
+            </div>
+            <span class="font-bold text-inkSlate">${t.amount.toLocaleString()}원 송금</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function addExpense() {
+      const category = document.getElementById("expCategoryInput").value;
+      const title = document.getElementById("expTitleInput").value.trim();
+      const amount = Number(document.getElementById("expAmountInput").value);
+      const payer = document.getElementById("expPayerInput").value.trim();
+
+      let checkedParts = Array.from(document.querySelectorAll(".exp-part-chk:checked")).map((el) => el.value);
+
+      if (!title) {
+        showToast("지출 항목명을 입력해주세요.");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast("올바른 금액을 입력해주세요.");
+        return;
+      }
+      if (!payer) {
+        showToast("결제자 이름을 입력해주세요.");
+        return;
+      }
+
+      // 결제자가 참가 인원 목록에 없으면 자동 등록
+      if (!(appState.members || []).some((m) => m.name === payer)) {
+        appState.members.push({
+          id: "m_" + Date.now(),
+          name: payer,
+          role: "정산참여",
+          phone: ""
+        });
+        if (checkedParts.length === 0) {
+          checkedParts = [payer];
+        }
+      }
+
+      if (checkedParts.length === 0) {
+        showToast("최소 1명 이상의 정산 대상자를 선택해주세요.");
+        return;
+      }
+
+      appState.expenses.push({
+        id: "exp_" + Date.now(),
+        category,
+        title,
+        amount,
+        payer,
+        participants: checkedParts
+      });
+
+      document.getElementById("expTitleInput").value = "";
+      document.getElementById("expAmountInput").value = "";
+
+      saveState();
+      renderAll();
+      showToast("지출 내역이 추가되었습니다.");
+    }
+
+    function deleteExpense(id) {
+      appState.expenses = appState.expenses.filter((e) => e.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    /**
+     * ==================== 8. 실시간 공유 그림판 (줌/팬 + 이미지 붙여넣기) ====================
+     */
+    function initCanvas() {
+      canvas = document.getElementById("drawingCanvas");
+      ctx = canvas.getContext("2d");
+
+      // 고해상도 작업용 오프스크린 캔버스 초기화
+      offscreenCanvas = document.createElement("canvas");
+      offscreenCanvas.width = 1600;
+      offscreenCanvas.height = 1000;
+      offscreenCtx = offscreenCanvas.getContext("2d");
+      offscreenCtx.fillStyle = "#FFFFFF";
+      offscreenCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+
+      resizeCanvas();
+      window.addEventListener("resize", () => {
+        if (activeTab === "canvas") {
+          resizeCanvas();
+          renderViewportCanvas();
+        }
+      });
+
+      // 마우스 이벤트 (그리기 + 팬 이동 + 스페이스바/휠클릭 이동)
+      canvas.addEventListener("mousedown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX - rect.left;
+        const clientY = e.clientY - rect.top;
+
+        if (canvasTool === "pan" || e.button === 1 || e.shiftKey) {
+          isPanning = true;
+          panStartX = clientX - canvasOffsetX;
+          panStartY = clientY - canvasOffsetY;
+          canvas.style.cursor = "grabbing";
+          return;
+        }
+
+        isDrawing = true;
+        lastDrawPoint = screenToWorldCoords(clientX, clientY);
+        offscreenCtx.beginPath();
+        offscreenCtx.moveTo(lastDrawPoint.x, lastDrawPoint.y);
+      });
+
+      canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX - rect.left;
+        const clientY = e.clientY - rect.top;
+
+        if (isPanning) {
+          canvasOffsetX = clientX - panStartX;
+          canvasOffsetY = clientY - panStartY;
+          renderViewportCanvas();
+          return;
+        }
+
+        if (!isDrawing) return;
+        const worldPos = screenToWorldCoords(clientX, clientY);
+        offscreenCtx.strokeStyle = penColor;
+        offscreenCtx.lineWidth = penSize;
+        offscreenCtx.lineCap = "round";
+        offscreenCtx.lineJoin = "round";
+        offscreenCtx.lineTo(worldPos.x, worldPos.y);
+        offscreenCtx.stroke();
+        lastDrawPoint = worldPos;
+        renderViewportCanvas();
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (isPanning) {
+          isPanning = false;
+          canvas.style.cursor = canvasTool === "pan" ? "grab" : "crosshair";
+        }
+        if (isDrawing) {
+          isDrawing = false;
+          offscreenCtx.closePath();
+          appState.canvasDataUrl = offscreenCanvas.toDataURL("image/png");
+          saveState();
+        }
+      });
+
+      // 마우스 휠 확대/축소
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const rect = canvas.getBoundingClientRect();
+          const mouseX = e.clientX - rect.left;
+          const mouseY = e.clientY - rect.top;
+          const delta = e.deltaY < 0 ? 0.15 : -0.15;
+          zoomCanvasAtPoint(delta, mouseX, mouseY);
+        },
+        { passive: false }
+      );
+
+      // 터치 이벤트 (1손가락 그리기/이동, 2손가락 핀치 줌/이동)
+      let lastTouchDist = null;
+      canvas.addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+          const rect = canvas.getBoundingClientRect();
+          if (e.touches.length === 2) {
+            isDrawing = false;
+            lastTouchDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            return;
+          }
+          const touch = e.touches[0];
+          const cx = touch.clientX - rect.left;
+          const cy = touch.clientY - rect.top;
+
+          if (canvasTool === "pan") {
+            isPanning = true;
+            panStartX = cx - canvasOffsetX;
+            panStartY = cy - canvasOffsetY;
+            return;
+          }
+
+          isDrawing = true;
+          const worldPos = screenToWorldCoords(cx, cy);
+          offscreenCtx.beginPath();
+          offscreenCtx.moveTo(worldPos.x, worldPos.y);
+        },
+        { passive: false }
+      );
+
+      canvas.addEventListener(
+        "touchmove",
+        (e) => {
+          e.preventDefault();
+          const rect = canvas.getBoundingClientRect();
+          if (e.touches.length === 2 && lastTouchDist !== null) {
+            const newDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+            const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+            const scaleDelta = (newDist - lastTouchDist) * 0.005;
+            zoomCanvasAtPoint(scaleDelta, midX, midY);
+            lastTouchDist = newDist;
+            return;
+          }
+
+          const touch = e.touches[0];
+          const cx = touch.clientX - rect.left;
+          const cy = touch.clientY - rect.top;
+
+          if (isPanning) {
+            canvasOffsetX = cx - panStartX;
+            canvasOffsetY = cy - panStartY;
+            renderViewportCanvas();
+            return;
+          }
+
+          if (!isDrawing) return;
+          const worldPos = screenToWorldCoords(cx, cy);
+          offscreenCtx.strokeStyle = penColor;
+          offscreenCtx.lineWidth = penSize;
+          offscreenCtx.lineCap = "round";
+          offscreenCtx.lineJoin = "round";
+          offscreenCtx.lineTo(worldPos.x, worldPos.y);
+          offscreenCtx.stroke();
+          renderViewportCanvas();
+        },
+        { passive: false }
+      );
+
+      canvas.addEventListener("touchend", () => {
+        lastTouchDist = null;
+        if (isPanning) isPanning = false;
+        if (isDrawing) {
+          isDrawing = false;
+          offscreenCtx.closePath();
+          appState.canvasDataUrl = offscreenCanvas.toDataURL("image/png");
+          saveState();
+        }
+      });
+
+      // 클립보드 이미지 붙여넣기 (Ctrl+V / Cmd+V)
+      window.addEventListener("paste", (e) => {
+        if (activeTab !== "canvas") return;
+        const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
+        if (!items) return;
+
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf("image") !== -1) {
+            const blob = items[i].getAsFile();
+            if (blob) {
+              drawImageBlobToCanvas(blob);
+              showToast("클립보드 이미지가 그림판에 붙여넣어졌습니다.");
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas.width = rect.width;
+        canvas.height = 460;
+        renderViewportCanvas();
+      }
+    }
+
+    function screenToWorldCoords(screenX, screenY) {
+      return {
+        x: (screenX - canvasOffsetX) / canvasScale,
+        y: (screenY - canvasOffsetY) / canvasScale
+      };
+    }
+
+    function renderViewportCanvas() {
+      if (!canvas || !ctx || !offscreenCanvas) return;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.translate(canvasOffsetX, canvasOffsetY);
+      ctx.scale(canvasScale, canvasScale);
+
+      // 도화지 외곽선 및 본문 렌더링
+      ctx.drawImage(offscreenCanvas, 0, 0);
+      ctx.strokeStyle = "rgba(30, 41, 59, 0.25)";
+      ctx.lineWidth = 2 / canvasScale;
+      ctx.strokeRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+      ctx.restore();
+
+      const zoomLabel = document.getElementById("canvasZoomLabel");
+      if (zoomLabel) zoomLabel.textContent = `${Math.round(canvasScale * 100)}%`;
+    }
+
+    function setCanvasTool(tool) {
+      canvasTool = tool;
+      const drawBtn = document.getElementById("toolDrawBtn");
+      const panBtn = document.getElementById("toolPanBtn");
+      if (tool === "draw") {
+        drawBtn.className = "px-2.5 py-1 rounded-md font-semibold bg-accentBlue text-cardWhite";
+        panBtn.className = "px-2.5 py-1 rounded-md font-medium text-inkSlate";
+        canvas.style.cursor = "crosshair";
+      } else {
+        panBtn.className = "px-2.5 py-1 rounded-md font-semibold bg-accentBlue text-cardWhite";
+        drawBtn.className = "px-2.5 py-1 rounded-md font-medium text-inkSlate";
+        canvas.style.cursor = "grab";
+      }
+    }
+
+    function zoomCanvas(delta) {
+      if (!canvas) return;
+      zoomCanvasAtPoint(delta, canvas.width / 2, canvas.height / 2);
+    }
+
+    function zoomCanvasAtPoint(delta, centerX, centerY) {
+      const prevScale = canvasScale;
+      const nextScale = Math.min(3.5, Math.max(0.3, prevScale + delta));
+      if (nextScale === prevScale) return;
+
+      canvasOffsetX = centerX - ((centerX - canvasOffsetX) / prevScale) * nextScale;
+      canvasOffsetY = centerY - ((centerY - canvasOffsetY) / prevScale) * nextScale;
+      canvasScale = nextScale;
+      renderViewportCanvas();
+    }
+
+    function resetCanvasView() {
+      canvasScale = 1.0;
+      canvasOffsetX = 0;
+      canvasOffsetY = 0;
+      renderViewportCanvas();
+      showToast("그림판 위치와 배율이 초기화되었습니다.");
+    }
+
+    function handleCanvasImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      drawImageBlobToCanvas(file);
+      event.target.value = "";
+      showToast("이미지가 그림판에 삽입되었습니다.");
+    }
+
+    function drawImageBlobToCanvas(blob) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          // 현재 보고 있는 화면 중앙 좌표 계산 후 적절한 크기로 삽입
+          const viewCenter = screenToWorldCoords(canvas.width / 2, canvas.height / 2);
+          const maxW = 600;
+          const maxH = 450;
+          let drawW = img.width;
+          let drawH = img.height;
+          if (drawW > maxW || drawH > maxH) {
+            const ratio = Math.min(maxW / drawW, maxH / drawH);
+            drawW *= ratio;
+            drawH *= ratio;
+          }
+          const posX = Math.max(20, viewCenter.x - drawW / 2);
+          const posY = Math.max(20, viewCenter.y - drawH / 2);
+
+          offscreenCtx.drawImage(img, posX, posY, drawW, drawH);
+          renderViewportCanvas();
+          appState.canvasDataUrl = offscreenCanvas.toDataURL("image/png");
+          saveState();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(blob);
+    }
+
+    function setPenColor(color) {
+      penColor = color;
+      setCanvasTool("draw");
+      document.querySelectorAll(".pen-color-btn").forEach((btn) => {
+        if (btn.dataset.color === color) {
+          btn.classList.add("border-2", "border-accentBlue");
+        } else {
+          btn.classList.remove("border-2", "border-accentBlue");
+        }
+      });
+    }
+
+    function setPenSize(size) {
+      penSize = Number(size) || 5;
+    }
+
+    function clearCanvas() {
+      offscreenCtx.fillStyle = "#FFFFFF";
+      offscreenCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+      renderViewportCanvas();
+      appState.canvasDataUrl = "";
+      saveState();
+      showToast("그림판이 초기화되었습니다.");
+    }
+
+    function loadCanvasFromState() {
+      if (!offscreenCanvas || !offscreenCtx) return;
+      offscreenCtx.fillStyle = "#FFFFFF";
+      offscreenCtx.fillRect(0, 0, offscreenCanvas.width, offscreenCanvas.height);
+      if (appState.canvasDataUrl) {
+        drawDataUrlToCanvas(appState.canvasDataUrl);
+      } else {
+        renderViewportCanvas();
+      }
+    }
+
+    function drawDataUrlToCanvas(dataUrl) {
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        offscreenCtx.drawImage(img, 0, 0);
+        renderViewportCanvas();
+      };
+      img.src = dataUrl;
+    }
+
+    function downloadCanvas() {
+      const link = document.createElement("a");
+      link.download = "trip-sketch.png";
+      link.href = offscreenCanvas.toDataURL("image/png");
+      link.click();
+      showToast("그림이 이미지로 저장되었습니다.");
+    }
+
+    /**
+     * ==================== 9. JSON 백업 / 복원 / 초기화 ====================
+     */
+    function exportDataJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `trip-plan-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일이 다운로드되었습니다.");
+    }
+
+    function importDataJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && typeof imported === "object") {
+            appState = imported;
+            saveState();
+            renderAll();
+            if (activeTab === "canvas") loadCanvasFromState();
+            closeModal("settingsModal");
+            showToast("JSON 데이터를 성공적으로 불러왔습니다.");
+          }
+        } catch (err) {
+          showToast("올바른 JSON 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetAllData() {
+      appState = getInitialEmptyData();
+      selectedPersonalMemberId = null;
+      selectedChecklistMemberId = null;
+      activeDayIndex = 0;
+      saveState();
+      renderAll();
+      if (activeTab === "canvas") loadCanvasFromState();
+      closeModal("settingsModal");
+      showToast("모든 데이터가 초기화되어 비워졌습니다.");
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**
+     * ==================== 앱 초기 실행 ====================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      loadInitialState();
+      initCanvas();
+      renderAll();
+      initFirebaseFromStorage();
+    });
+  </script>
+</body>
+</html>
