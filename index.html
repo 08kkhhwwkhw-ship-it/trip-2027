@@ -219,7 +219,7 @@
             <span>접속자: 이름 선택</span>
           </button>
           <button onclick="openActivityLogModal()" class="btn-outline py-1.5 px-3 font-semibold">
-            수정 기록 (<span id="activityLogCountBadge">0</span>)
+            수정 기록
           </button>
           <div id="syncStatusBadge" class="badge-slate gap-1.5 py-1.5 px-3">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-inkSlate/50 inline-block"></span>
@@ -233,7 +233,7 @@
 
       <!-- 접속자 미설정 안내 배너 (미설정 시 표시) -->
       <div id="userPromptBanner" class="mt-2.5 bg-bgSurface border border-accentBlue/25 rounded-lg px-3.5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <span class="text-inkSlate">누가 내용을 추가·수정했는지 기록되도록 <strong>현재 접속자 이름</strong>을 먼저 선택해주세요.</span>
+        <span class="text-inkSlate">원활한 일정 공유와 N빵 정산을 위해 <strong>현재 접속자 이름</strong>을 먼저 선택해주세요.</span>
         <button onclick="openUserIdentityModal()" class="btn-primary py-1 px-3 self-start sm:self-auto">내 이름 설정하기</button>
       </div>
 
@@ -304,10 +304,7 @@
       <div class="card-box p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="sec-title text-inkSlate">숙소 정보 & 예약 바우처</h2>
-              <span id="accLastUpdatedBadge" class="hidden badge-slate"></span>
-            </div>
+            <h2 class="sec-title text-inkSlate">숙소 정보 & 예약 바우처</h2>
             <p class="text-inkSlate/70 mt-0.5">숙소 주소(클릭 시 복사), 체크인 비밀번호, 바우처 링크를 보관합니다.</p>
           </div>
           <button onclick="toggleAccommodationEdit()" class="btn-outline self-start sm:self-auto">정보 편집</button>
@@ -658,10 +655,7 @@
       <div class="card-box p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="sec-title text-inkSlate">실시간 공유 그림판 & 약도 스케치</h2>
-              <span id="canvasLastUpdatedBadge" class="hidden badge-slate"></span>
-            </div>
+            <h2 class="sec-title text-inkSlate">실시간 공유 그림판 & 약도 스케치</h2>
             <p class="text-inkSlate/70 mt-0.5">방 배정, 약도 스케치, 이미지 붙여넣기(Ctrl+V)를 함께 공유합니다. (휠: 확대/축소, Shift+드래그: 이동)</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -722,7 +716,7 @@
         <button onclick="closeModal('userIdentityModal')" class="btn-ghost text-inkSlate/70">닫기</button>
       </div>
       <p class="text-inkSlate/75">
-        지금 이 기기에서 접속한 사람의 이름을 선택하거나 입력해주세요. 이후 추가·수정하는 모든 항목에 작성자 이름이 자동으로 표시됩니다.
+        지금 이 기기에서 접속한 사람의 이름을 선택하거나 입력해주세요.
       </p>
 
       <div id="userIdentityQuickMembers" class="space-y-2"></div>
@@ -737,15 +731,60 @@
     </div>
   </div>
 
-  <!-- 전체 수정 기록(히스토리) 모달 -->
+  <!-- 관리자 전용 수정 기록 비밀코드 확인 모달 -->
+  <div id="secretCodeModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-inkSlate/40 p-4">
+    <div class="card-box max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="sec-title text-inkSlate">수정 기록 열람 인증</h3>
+        <button onclick="closeModal('secretCodeModal')" class="btn-ghost text-inkSlate/70">닫기</button>
+      </div>
+      <p class="text-inkSlate/75">
+        수정 기록은 관리자 전용 공간입니다. 비밀코드를 입력해주세요.
+      </p>
+      <div class="space-y-2">
+        <input
+          type="password"
+          id="secretCodeInput"
+          class="input-base w-full"
+          placeholder="비밀코드 입력"
+          onkeydown="if(event.key==='Enter') verifySecretCode()"
+        />
+        <p id="secretCodeErrorText" class="hidden text-accentBlue font-medium">비밀코드가 일치하지 않습니다.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('secretCodeModal')" class="btn-outline">취소</button>
+        <button onclick="verifySecretCode()" class="btn-primary">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 수정 기록(히스토리) 모달 (비밀코드 인증 후 열람) -->
   <div id="activityLogModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-inkSlate/40 p-4">
     <div class="card-box max-w-2xl w-full p-5 space-y-4 max-h-[88vh] flex flex-col">
-      <div class="flex items-center justify-between shrink-0">
+      <div class="flex items-center justify-between shrink-0 gap-2">
         <div>
-          <h3 class="sec-title text-inkSlate">최근 수정 기록 (히스토리)</h3>
+          <h3 class="sec-title text-inkSlate">최근 수정 기록 (관리자 전용)</h3>
           <p class="text-inkSlate/70 mt-0.5">누가 언제 어떤 항목을 추가·수정·삭제했는지 최근 60건까지 확인할 수 있습니다.</p>
         </div>
-        <button onclick="closeModal('activityLogModal')" class="btn-ghost text-inkSlate/70">닫기</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="lockActivityLog()" class="btn-outline py-1 px-2.5">잠금</button>
+          <button onclick="closeModal('activityLogModal')" class="btn-ghost text-inkSlate/70">닫기</button>
+        </div>
+      </div>
+
+      <!-- 비밀코드 변경 바 -->
+      <div class="bg-bgSurface p-3 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+        <span class="font-medium text-inkSlate">비밀코드 변경</span>
+        <div class="flex gap-2">
+          <input
+            type="password"
+            id="newAdminSecretInput"
+            class="input-base bg-cardWhite py-1 px-2.5 w-40"
+            placeholder="새 비밀코드 입력"
+            onkeydown="if(event.key==='Enter') updateAdminSecretCode()"
+          />
+          <button onclick="updateAdminSecretCode()" class="btn-outline py-1 px-3 whitespace-nowrap">코드 저장</button>
+        </div>
       </div>
 
       <!-- 작성자별 필터 버튼 -->
@@ -879,10 +918,16 @@
     const STORAGE_KEY_FB_CFG = "trip_planner_fb_config_v1";
     const STORAGE_KEY_FB_ROOM = "trip_planner_fb_room_v1";
     const STORAGE_KEY_USER = "trip_planner_current_user_v1";
+    const SESSION_KEY_ADMIN_UNLOCKED = "trip_planner_admin_unlocked_v1";
+    const DEFAULT_ADMIN_SECRET = "1234";
 
     // 전역 상태 객체
     let appState = null;
     let currentUserName = "";
+    let isAdminLogUnlocked = false;
+    try {
+      isAdminLogUnlocked = sessionStorage.getItem(SESSION_KEY_ADMIN_UNLOCKED) === "true";
+    } catch (e) {}
     let activeTab = "overview";
     let activeDayIndex = 0;
     let selectedPersonalMemberId = null;
@@ -1067,9 +1112,69 @@
     }
 
     function openActivityLogModal() {
+      if (!isAdminLogUnlocked) {
+        const inputEl = document.getElementById("secretCodeInput");
+        const errEl = document.getElementById("secretCodeErrorText");
+        if (inputEl) inputEl.value = "";
+        if (errEl) errEl.classList.add("hidden");
+        openModal("secretCodeModal");
+        setTimeout(() => {
+          if (inputEl) inputEl.focus();
+        }, 30);
+        return;
+      }
+
       selectedLogActorFilter = "ALL";
       renderActivityLogModal();
       openModal("activityLogModal");
+    }
+
+    function verifySecretCode() {
+      const inputEl = document.getElementById("secretCodeInput");
+      const errEl = document.getElementById("secretCodeErrorText");
+      const entered = inputEl ? inputEl.value.trim() : "";
+      const expected = (appState && appState.adminSecretCode) || DEFAULT_ADMIN_SECRET;
+
+      if (entered && entered === expected) {
+        isAdminLogUnlocked = true;
+        try {
+          sessionStorage.setItem(SESSION_KEY_ADMIN_UNLOCKED, "true");
+        } catch (e) {}
+        if (errEl) errEl.classList.add("hidden");
+        closeModal("secretCodeModal");
+        selectedLogActorFilter = "ALL";
+        renderActivityLogModal();
+        openModal("activityLogModal");
+        showToast("수정 기록 잠금이 해제되었습니다.");
+      } else {
+        if (errEl) errEl.classList.remove("hidden");
+        if (inputEl) {
+          inputEl.value = "";
+          inputEl.focus();
+        }
+      }
+    }
+
+    function lockActivityLog() {
+      isAdminLogUnlocked = false;
+      try {
+        sessionStorage.removeItem(SESSION_KEY_ADMIN_UNLOCKED);
+      } catch (e) {}
+      closeModal("activityLogModal");
+      showToast("수정 기록이 다시 잠금 처리되었습니다.");
+    }
+
+    function updateAdminSecretCode() {
+      const inputEl = document.getElementById("newAdminSecretInput");
+      const nextCode = inputEl ? inputEl.value.trim() : "";
+      if (nextCode.length < 2) {
+        showToast("비밀코드는 2글자 이상 입력해주세요.");
+        return;
+      }
+      appState.adminSecretCode = nextCode;
+      saveState(true, false);
+      if (inputEl) inputEl.value = "";
+      showToast("수정 기록 열람 비밀코드가 변경되었습니다.");
     }
 
     function setLogActorFilter(actor) {
@@ -1149,6 +1254,7 @@
      */
     function getInitialEmptyData() {
       return {
+        adminSecretCode: DEFAULT_ADMIN_SECRET,
         meta: {
           title: "새 여행 계획 (제목 입력)",
           startDate: "",
@@ -1193,6 +1299,7 @@
         appState = {
           ...base,
           ...parsed,
+          adminSecretCode: parsed.adminSecretCode || DEFAULT_ADMIN_SECRET,
           meta: { ...base.meta, ...(parsed.meta || {}) },
           accommodation: { ...base.accommodation, ...(parsed.accommodation || {}) },
           members: Array.isArray(parsed.members) ? parsed.members : [],
@@ -1348,6 +1455,7 @@
               appState = {
                 ...base,
                 ...remoteData,
+                adminSecretCode: remoteData.adminSecretCode || DEFAULT_ADMIN_SECRET,
                 meta: { ...base.meta, ...(remoteData.meta || {}) },
                 accommodation: { ...base.accommodation, ...(remoteData.accommodation || {}) },
                 members: Array.isArray(remoteData.members) ? remoteData.members : [],
@@ -1693,7 +1801,6 @@
                     ${m.role ? `<span class="badge-blue">${escapeHtml(m.role)}</span>` : ""}
                   </div>
                   <p class="text-inkSlate/70">${m.phone ? escapeHtml(m.phone) : "연락처 미등록"}</p>
-                  ${tagStr ? `<p class="text-inkSlate/50">${tagStr}</p>` : ""}
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
                   <button onclick="editMember('${m.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
@@ -1821,17 +1928,6 @@
       document.getElementById("accNameView").textContent = acc.name || "미등록";
       document.getElementById("accTimeView").textContent = acc.time || "미등록";
 
-      const updatedBadge = document.getElementById("accLastUpdatedBadge");
-      const tagStr = formatEditorTag(acc.updatedBy, acc.updatedAt);
-      if (updatedBadge) {
-        if (tagStr) {
-          updatedBadge.textContent = tagStr;
-          updatedBadge.classList.remove("hidden");
-        } else {
-          updatedBadge.classList.add("hidden");
-        }
-      }
-
       const addrBtn = document.getElementById("accAddressView");
       addrBtn.textContent = acc.address || "주소를 등록해주세요";
 
@@ -1956,7 +2052,6 @@
                   <span class="font-bold text-inkSlate">${escapeHtml(st.name)}</span>
                 </div>
                 ${st.note ? `<p class="text-inkSlate/75">${escapeHtml(st.note)}</p>` : ""}
-                ${tagStr ? `<p class="text-inkSlate/50">${tagStr}</p>` : ""}
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${
@@ -2356,7 +2451,6 @@
 
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-0.5">
                 ${tr.finalNote ? `<p class="text-inkSlate/75">전체 메모: ${escapeHtml(tr.finalNote)}</p>` : `<span></span>`}
-                ${tagStr ? `<span class="text-inkSlate/50">${tagStr}</span>` : ""}
               </div>
             </div>
           `;
@@ -2600,7 +2694,6 @@
                     ${item.place ? `<span class="font-medium text-accentBlue ml-1.5">@ ${escapeHtml(item.place)}</span>` : ""}
                   </div>
                   ${item.memo ? `<p class="text-inkSlate/75">${escapeHtml(item.memo)}</p>` : ""}
-                  ${tagStr ? `<p class="text-inkSlate/50">${tagStr}</p>` : ""}
                 </div>
               </div>
               <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
@@ -2803,7 +2896,6 @@
               <div class="flex items-center gap-2.5 flex-wrap">
                 ${item.time ? `<span class="badge-slate">${escapeHtml(item.time)}</span>` : ""}
                 <span class="text-inkSlate">${escapeHtml(item.content)}</span>
-                ${tagStr ? `<span class="text-inkSlate/50">(${tagStr})</span>` : ""}
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button onclick="editPersonalSchedule('${item.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
@@ -2990,7 +3082,6 @@
                   <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate font-medium"}">${escapeHtml(
                 item.text
               )}</span>
-                  ${item.updatedBy ? `<span class="text-inkSlate/50">(${escapeHtml(item.updatedBy)})</span>` : ""}
                   ${item.assignee ? `<span class="badge-blue ml-auto">${escapeHtml(item.assignee)}</span>` : ""}
                 </label>
                 <div class="flex items-center gap-1 shrink-0">
@@ -3104,7 +3195,6 @@
                               <label class="flex items-center gap-2.5 cursor-pointer flex-1 flex-wrap">
                                 <input type="checkbox" ${item.checked ? "checked" : ""} onchange="togglePersonalItemForMember('${m.id}', '${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
                                 <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate"}">${escapeHtml(item.text)}</span>
-                                ${item.updatedBy ? `<span class="text-inkSlate/50">(${escapeHtml(item.updatedBy)})</span>` : ""}
                               </label>
                               <div class="flex items-center gap-1 shrink-0">
                                 <button onclick="editPersonalItem('${m.id}', '${item.id}')" class="btn-ghost text-accentBlue py-0.5 px-2">수정</button>
@@ -3492,7 +3582,6 @@
                 (e.participants || []).join(", ")
               )}
                   </p>
-                  ${tagStr ? `<p class="text-inkSlate/50">${tagStr}</p>` : ""}
                 </div>
                 <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
                   <button onclick="editExpense('${e.id}')" class="btn-ghost text-accentBlue py-1 px-2.5">수정</button>
@@ -3781,15 +3870,7 @@
      * ==================== 9. 실시간 공유 그림판 ====================
      */
     function renderCanvasAttribution() {
-      const badge = document.getElementById("canvasLastUpdatedBadge");
-      if (!badge || !appState) return;
-      const tagStr = formatEditorTag(appState.canvasUpdatedBy, appState.canvasUpdatedAt);
-      if (tagStr) {
-        badge.textContent = tagStr;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
+      // 항목별 수정자 표시는 숨김 처리 (관리자 수정 기록 모달에서만 확인)
     }
 
     function initCanvas() {
