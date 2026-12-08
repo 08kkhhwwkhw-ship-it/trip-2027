@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=devic e-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>우리들의 여행 플래너</title>
   <!-- Pretendard 웹폰트 -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -268,7 +268,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="sec-title text-inkSlate">참가 인원 & 역할 분담</h2>
-            <p class="text-inkSlate/70 mt-0.5">함께 가는 친구들과 담당 역할, 연락처를 등록하세요.</p>
+            <p class="text-inkSlate/70 mt-0.5">함께 가는 친구들과 담당 역할, 연락처를 등록하고 수정할 수 있습니다.</p>
           </div>
           <button onclick="toggleForm('memberFormWrap')" class="btn-primary self-start sm:self-auto">+ 인원 추가</button>
         </div>
@@ -375,7 +375,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="sec-title text-inkSlate">근처 마트 & 편의점 위치</h2>
-            <p class="text-inkSlate/70 mt-0.5">숙소 주변 장보기 마트나 편의점, 영업시간, 지도 링크를 저장하세요.</p>
+            <p class="text-inkSlate/70 mt-0.5">숙소 주변 장보기 마트나 편의점, 영업시간, 지도 링크를 저장하고 수정하세요.</p>
           </div>
           <button onclick="toggleForm('storeFormWrap')" class="btn-primary self-start sm:self-auto">+ 장소 추가</button>
         </div>
@@ -407,7 +407,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="sec-title text-inkSlate">인원별 개별 교통편 & 집결 시간</h2>
-            <p class="text-inkSlate/70 mt-0.5">각자 다른 곳에서 출발하는 인원들의 이동 수단과 도착 예정 시간을 한눈에 확인합니다.</p>
+            <p class="text-inkSlate/70 mt-0.5">각자 다른 곳에서 출발하는 인원들의 이동 수단과 도착 예정 시간을 등록·수정합니다.</p>
           </div>
           <button onclick="toggleForm('transportFormWrap')" class="btn-primary self-start sm:self-auto">+ 교통편 등록</button>
         </div>
@@ -447,7 +447,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="sec-title text-inkSlate">전체 공통 시간표</h2>
-            <p class="text-inkSlate/70 mt-0.5">일차별 주요 일정과 집합 시간, 장소 링크를 정리합니다.</p>
+            <p class="text-inkSlate/70 mt-0.5">일차별 주요 일정과 집합 시간, 장소 링크를 정리하고 수정합니다.</p>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <button onclick="addDay()" class="btn-outline py-1.5 px-3">+ 일차 추가</button>
@@ -483,7 +483,7 @@
       <div class="card-box p-5">
         <div class="mb-3">
           <h2 class="sec-title text-inkSlate">각자 개인 일정 & 자유시간 메모</h2>
-          <p class="text-inkSlate/70 mt-0.5">인원별 탭을 선택해 개별 이동, 개인 볼일, 따로 챙길 일정을 기록하세요.</p>
+          <p class="text-inkSlate/70 mt-0.5">인원별 탭을 선택해 개별 이동, 개인 볼일, 따로 챙길 일정을 기록하고 수정하세요.</p>
         </div>
 
         <div id="personalMemberTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4 border-b border-inkSlate/10"></div>
@@ -520,7 +520,7 @@
         <div class="lg:col-span-5 card-box p-5 space-y-4">
           <div>
             <h2 class="sec-title text-inkSlate">공용 준비물</h2>
-            <p class="text-inkSlate/70 mt-0.5">한 명만 챙기면 되는 공용 물품과 담당자를 등록하세요.</p>
+            <p class="text-inkSlate/70 mt-0.5">한 명만 챙기면 되는 공용 물품과 담당자를 등록하고 수정하세요.</p>
           </div>
 
           <div class="space-y-2">
@@ -539,7 +539,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="sec-title text-inkSlate">인원별 개인 준비물 체크리스트</h2>
-              <p class="text-inkSlate/70 mt-0.5">인원마다 각자 챙길 짐을 개별적으로 작성하고 체크할 수 있습니다.</p>
+              <p class="text-inkSlate/70 mt-0.5">인원마다 각자 챙길 짐을 개별적으로 작성·수정하고 체크할 수 있습니다.</p>
             </div>
             <button onclick="applyDefaultPersonalItems()" class="btn-outline py-1.5 px-3 self-start sm:self-auto">+ 기본 준비물 일괄 채우기</button>
           </div>
@@ -587,7 +587,7 @@
       <div class="card-box p-5 space-y-4">
         <div>
           <h2 class="sec-title text-inkSlate">비용 추가 & 지출 내역</h2>
-          <p class="text-inkSlate/70 mt-0.5">누가 얼마를 결제했고, 누구와 나눌지 선택해 추가하세요.</p>
+          <p class="text-inkSlate/70 mt-0.5">누가 얼마를 결제했고, 누구와 나눌지 선택해 추가하거나 기존 내역을 수정하세요.</p>
         </div>
 
         <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 space-y-3">
@@ -819,6 +819,16 @@
     let selectedPersonalMemberId = null;
     let selectedChecklistMemberId = null;
 
+    // 각 섹션별 인라인 수정 모드 상태 ID
+    let editingMemberId = null;
+    let editingStoreId = null;
+    let editingTransportId = null;
+    let editingScheduleId = null;
+    let editingPersonalScheduleId = null;
+    let editingSharedItemId = null;
+    let editingPersonalItemKey = null; // "memberId:itemId" 형태
+    let editingExpenseId = null;
+
     // Firestore 상태 변수
     let fbApp = null;
     let fbDb = null;
@@ -1025,7 +1035,6 @@
           fbDb = getFirestore(fbApp);
         }
 
-        // 익명 로그인 시도 (콘솔에서 익명 인증이 꺼져 있어도 오류 없이 다음 단계 진행)
         try {
           if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
             await signInWithCustomToken(fbAuth, __initial_auth_token);
@@ -1039,7 +1048,6 @@
         const appId = typeof __app_id !== "undefined" ? __app_id : DEFAULT_APP_ID;
         const safeRoom = (roomId || DEFAULT_ROOM_ID).replace(/[^a-zA-Z0-9_-]/g, "_");
 
-        // 공용 문서 경로: artifacts/{appId}/public/data/trip_boards/{roomId}
         fbDocRef = doc(fbDb, "artifacts", appId, "public", "data", "trip_boards", safeRoom);
         fbCanvasDocRef = doc(fbDb, "artifacts", appId, "public", "data", "trip_boards", safeRoom + "_canvas");
 
@@ -1268,7 +1276,6 @@
       document.getElementById("tripDateDisplay").textContent =
         start && end ? `일정: ${start} ~ ${end}` : start ? `일정: ${start}` : "일정: 날짜 미정";
 
-      // D-Day 계산
       const ddayBadge = document.getElementById("ddayBadge");
       if (start) {
         const today = new Date();
@@ -1290,7 +1297,7 @@
     }
 
     /**
-     * ==================== 1. 참가 인원 & 역할 분담 ====================
+     * ==================== 1. 참가 인원 & 역할 분담 (추가 / 수정 / 삭제) ====================
      */
     function renderMembers() {
       const listEl = document.getElementById("memberList");
@@ -1300,6 +1307,7 @@
       if (members.length === 0) {
         selectedPersonalMemberId = null;
         selectedChecklistMemberId = null;
+        editingMemberId = null;
         listEl.innerHTML = `<div class="col-span-full text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 참가 인원이 없습니다. 우측 상단에서 인원을 추가해 주세요.</div>`;
         datalistEl.innerHTML = "";
         return;
@@ -1313,22 +1321,37 @@
       }
 
       listEl.innerHTML = members
-        .map(
-          (m) => `
-          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-2">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-inkSlate">${escapeHtml(m.name)}</span>
-                <span class="badge-blue">${escapeHtml(m.role || "참가자")}</span>
+        .map((m) => {
+          if (editingMemberId === m.id) {
+            return `
+              <div class="bg-bgSurface p-3.5 rounded-xl border border-accentBlue space-y-2.5">
+                <input type="text" id="editMemberName_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.name)}" placeholder="이름" onkeydown="if(event.key==='Enter') saveEditMember('${m.id}')" />
+                <input type="text" id="editMemberRole_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.role || "")}" placeholder="역할 (예: 총무, 운전)" onkeydown="if(event.key==='Enter') saveEditMember('${m.id}')" />
+                <input type="text" id="editMemberPhone_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.phone || "")}" placeholder="연락처" onkeydown="if(event.key==='Enter') saveEditMember('${m.id}')" />
+                <div class="flex justify-end gap-1.5 pt-1">
+                  <button onclick="cancelEditMember()" class="btn-outline py-1 px-2.5">취소</button>
+                  <button onclick="saveEditMember('${m.id}')" class="btn-primary py-1 px-2.5">저장</button>
+                </div>
               </div>
-              <p class="text-inkSlate/75">${escapeHtml(m.phone || "연락처 미등록")}</p>
+            `;
+          }
+
+          return `
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-inkSlate">${escapeHtml(m.name)}</span>
+                  <span class="badge-blue">${escapeHtml(m.role || "참가자")}</span>
+                </div>
+                <p class="text-inkSlate/75">${escapeHtml(m.phone || "연락처 미등록")}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="editMember('${m.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
+                <button onclick="deleteMember('${m.id}')" class="btn-ghost text-inkSlate/60 hover:text-inkSlate py-1 px-2">삭제</button>
+              </div>
             </div>
-            <button onclick="deleteMember('${m.id}')" class="btn-ghost text-inkSlate/60 hover:text-inkSlate" title="삭제">
-              삭제
-            </button>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
 
       datalistEl.innerHTML = members.map((m) => `<option value="${escapeHtml(m.name)}"></option>`).join("");
@@ -1341,6 +1364,11 @@
 
       if (!name) {
         showToast("참가자 이름을 입력해주세요.");
+        return;
+      }
+
+      if ((appState.members || []).some((m) => m.name === name)) {
+        showToast("이미 등록된 참가자 이름입니다.");
         return;
       }
 
@@ -1357,8 +1385,64 @@
       showToast(`${name}님이 추가되었습니다.`);
     }
 
+    function editMember(id) {
+      editingMemberId = id;
+      renderMembers();
+    }
+
+    function cancelEditMember() {
+      editingMemberId = null;
+      renderMembers();
+    }
+
+    function saveEditMember(id) {
+      const member = (appState.members || []).find((m) => m.id === id);
+      if (!member) return;
+
+      const newName = document.getElementById("editMemberName_" + id).value.trim();
+      const newRole = document.getElementById("editMemberRole_" + id).value.trim();
+      const newPhone = document.getElementById("editMemberPhone_" + id).value.trim();
+
+      if (!newName) {
+        showToast("이름은 비워둘 수 없습니다.");
+        return;
+      }
+
+      if (newName !== member.name && appState.members.some((m) => m.id !== id && m.name === newName)) {
+        showToast("이미 같은 이름의 참가자가 있습니다.");
+        return;
+      }
+
+      const oldName = member.name;
+      member.name = newName;
+      member.role = newRole || "참가자";
+      member.phone = newPhone;
+
+      // 이름이 바뀐 경우 지출 내역·담당자·교통편 이름도 일괄 동기화
+      if (oldName !== newName) {
+        (appState.expenses || []).forEach((exp) => {
+          if (exp.payer === oldName) exp.payer = newName;
+          if (Array.isArray(exp.participants)) {
+            exp.participants = exp.participants.map((p) => (p === oldName ? newName : p));
+          }
+        });
+        (appState.sharedChecklist || []).forEach((item) => {
+          if (item.assignee === oldName) item.assignee = newName;
+        });
+        (appState.transports || []).forEach((tr) => {
+          if (tr.person === oldName) tr.person = newName;
+        });
+      }
+
+      editingMemberId = null;
+      saveState();
+      renderAll();
+      showToast("인원 정보가 수정되었습니다.");
+    }
+
     function deleteMember(id) {
       appState.members = appState.members.filter((m) => m.id !== id);
+      if (editingMemberId === id) editingMemberId = null;
       saveState();
       renderAll();
       showToast("인원이 삭제되었습니다.");
@@ -1459,39 +1543,62 @@
     }
 
     /**
-     * ==================== 3. 주변 마트 & 편의점 ====================
+     * ==================== 3. 주변 마트 & 편의점 (추가 / 수정 / 삭제) ====================
      */
     function renderStores() {
       const listEl = document.getElementById("storeList");
       const stores = appState.stores || [];
 
       if (stores.length === 0) {
+        editingStoreId = null;
         listEl.innerHTML = `<div class="col-span-full text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 마트나 편의점이 없습니다.</div>`;
         return;
       }
 
       listEl.innerHTML = stores
-        .map(
-          (st) => `
-          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span class="${st.type === "마트" ? "badge-blue" : "badge-slate"}">${escapeHtml(st.type)}</span>
-                <span class="font-bold text-inkSlate">${escapeHtml(st.name)}</span>
+        .map((st) => {
+          if (editingStoreId === st.id) {
+            return `
+              <div class="bg-bgSurface p-3.5 rounded-xl border border-accentBlue space-y-2.5">
+                <div class="grid grid-cols-3 gap-2">
+                  <select id="editStoreType_${st.id}" class="input-base bg-cardWhite">
+                    <option value="마트" ${st.type === "마트" ? "selected" : ""}>마트</option>
+                    <option value="편의점" ${st.type === "편의점" ? "selected" : ""}>편의점</option>
+                    <option value="기타" ${st.type === "기타" ? "selected" : ""}>기타</option>
+                  </select>
+                  <input type="text" id="editStoreName_${st.id}" class="input-base bg-cardWhite col-span-2" value="${escapeHtml(st.name)}" placeholder="상호명" />
+                </div>
+                <input type="text" id="editStoreNote_${st.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(st.note || "")}" placeholder="메모" />
+                <input type="url" id="editStoreUrl_${st.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(st.url || "")}" placeholder="지도 링크 URL" />
+                <div class="flex justify-end gap-1.5">
+                  <button onclick="cancelEditStore()" class="btn-outline py-1 px-2.5">취소</button>
+                  <button onclick="saveEditStore('${st.id}')" class="btn-primary py-1 px-2.5">저장</button>
+                </div>
               </div>
-              <p class="text-inkSlate/75">${escapeHtml(st.note || "메모 없음")}</p>
+            `;
+          }
+
+          return `
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="${st.type === "마트" ? "badge-blue" : "badge-slate"}">${escapeHtml(st.type)}</span>
+                  <span class="font-bold text-inkSlate">${escapeHtml(st.name)}</span>
+                </div>
+                <p class="text-inkSlate/75">${escapeHtml(st.note || "메모 없음")}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${
+                  st.url
+                    ? `<a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-1 px-2.5">지도</a>`
+                    : ""
+                }
+                <button onclick="editStore('${st.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
+                <button onclick="deleteStore('${st.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2">삭제</button>
+              </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              ${
-                st.url
-                  ? `<a href="${escapeHtml(st.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-1 px-2.5">지도</a>`
-                  : ""
-              }
-              <button onclick="deleteStore('${st.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
-            </div>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     }
 
@@ -1524,14 +1631,46 @@
       showToast("주변 장소가 등록되었습니다.");
     }
 
+    function editStore(id) {
+      editingStoreId = id;
+      renderStores();
+    }
+
+    function cancelEditStore() {
+      editingStoreId = null;
+      renderStores();
+    }
+
+    function saveEditStore(id) {
+      const store = (appState.stores || []).find((s) => s.id === id);
+      if (!store) return;
+
+      const name = document.getElementById("editStoreName_" + id).value.trim();
+      if (!name) {
+        showToast("상호명을 입력해주세요.");
+        return;
+      }
+
+      store.type = document.getElementById("editStoreType_" + id).value;
+      store.name = name;
+      store.note = document.getElementById("editStoreNote_" + id).value.trim();
+      store.url = document.getElementById("editStoreUrl_" + id).value.trim();
+
+      editingStoreId = null;
+      saveState();
+      renderStores();
+      showToast("장소 정보가 수정되었습니다.");
+    }
+
     function deleteStore(id) {
       appState.stores = appState.stores.filter((s) => s.id !== id);
+      if (editingStoreId === id) editingStoreId = null;
       saveState();
       renderStores();
     }
 
     /**
-     * ==================== 4. 인원별 개별 교통편 ====================
+     * ==================== 4. 인원별 개별 교통편 (추가 / 수정 / 삭제) ====================
      */
     function renderTransports() {
       const listEl = document.getElementById("transportList");
@@ -1540,33 +1679,62 @@
       );
 
       if (list.length === 0) {
+        editingTransportId = null;
         listEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 개별 교통편이 없습니다. 우측 상단에서 등록해주세요.</div>`;
         return;
       }
 
+      const methods = ["KTX / 기차", "고속 / 시외버스", "자차 / 렌터카", "카풀 동승", "항공편", "기타"];
+
       listEl.innerHTML = list
-        .map(
-          (tr) => `
-          <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-inkSlate">${escapeHtml(tr.person)}</span>
-                <span class="badge-blue">${escapeHtml(tr.method)}</span>
-                <span class="badge-slate">도착 예정 ${escapeHtml(tr.arrivalTime || "미정")}</span>
+        .map((tr) => {
+          if (editingTransportId === tr.id) {
+            return `
+              <div class="bg-bgSurface p-4 rounded-xl border border-accentBlue space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="text" id="editTrPerson_${tr.id}" list="memberDatalist" class="input-base bg-cardWhite" value="${escapeHtml(tr.person)}" placeholder="이름" />
+                  <select id="editTrMethod_${tr.id}" class="input-base bg-cardWhite">
+                    ${methods
+                      .map((m) => `<option value="${m}" ${tr.method === m ? "selected" : ""}>${m}</option>`)
+                      .join("")}
+                  </select>
+                  <input type="time" id="editTrTime_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.arrivalTime || "")}" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="text" id="editTrOrigin_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.origin || "")}" placeholder="출발지" />
+                  <input type="text" id="editTrDest_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.dest || "")}" placeholder="도착/집결지" />
+                  <input type="text" id="editTrNote_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.note || "")}" placeholder="메모" />
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="cancelEditTransport()" class="btn-outline py-1 px-3">취소</button>
+                  <button onclick="saveEditTransport('${tr.id}')" class="btn-primary py-1 px-3">저장</button>
+                </div>
               </div>
-              <div class="text-inkSlate">
-                <span class="font-medium">${escapeHtml(tr.origin || "출발지 미정")}</span>
-                <span class="mx-1.5 text-inkSlate/50">→</span>
-                <span class="font-semibold text-accentBlue">${escapeHtml(tr.dest || "도착지 미정")}</span>
+            `;
+          }
+
+          return `
+            <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-inkSlate">${escapeHtml(tr.person)}</span>
+                  <span class="badge-blue">${escapeHtml(tr.method)}</span>
+                  <span class="badge-slate">도착 예정 ${escapeHtml(tr.arrivalTime || "미정")}</span>
+                </div>
+                <div class="text-inkSlate">
+                  <span class="font-medium">${escapeHtml(tr.origin || "출발지 미정")}</span>
+                  <span class="mx-1.5 text-inkSlate/50">→</span>
+                  <span class="font-semibold text-accentBlue">${escapeHtml(tr.dest || "도착지 미정")}</span>
+                </div>
+                ${tr.note ? `<p class="text-inkSlate/75">메모: ${escapeHtml(tr.note)}</p>` : ""}
               </div>
-              ${tr.note ? `<p class="text-inkSlate/75">메모: ${escapeHtml(tr.note)}</p>` : ""}
+              <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
+                <button onclick="editTransport('${tr.id}')" class="btn-ghost text-accentBlue py-1 px-2.5">수정</button>
+                <button onclick="deleteTransport('${tr.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2.5">삭제</button>
+              </div>
             </div>
-            <button onclick="deleteTransport('${tr.id}')" class="btn-ghost text-inkSlate/60 self-end sm:self-center">
-              삭제
-            </button>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     }
 
@@ -1605,14 +1773,48 @@
       showToast(`${person}님의 교통편이 등록되었습니다.`);
     }
 
+    function editTransport(id) {
+      editingTransportId = id;
+      renderTransports();
+    }
+
+    function cancelEditTransport() {
+      editingTransportId = null;
+      renderTransports();
+    }
+
+    function saveEditTransport(id) {
+      const tr = (appState.transports || []).find((t) => t.id === id);
+      if (!tr) return;
+
+      const person = document.getElementById("editTrPerson_" + id).value.trim();
+      if (!person) {
+        showToast("이름을 입력해주세요.");
+        return;
+      }
+
+      tr.person = person;
+      tr.method = document.getElementById("editTrMethod_" + id).value;
+      tr.arrivalTime = document.getElementById("editTrTime_" + id).value;
+      tr.origin = document.getElementById("editTrOrigin_" + id).value.trim();
+      tr.dest = document.getElementById("editTrDest_" + id).value.trim();
+      tr.note = document.getElementById("editTrNote_" + id).value.trim();
+
+      editingTransportId = null;
+      saveState();
+      renderTransports();
+      showToast("교통편 정보가 수정되었습니다.");
+    }
+
     function deleteTransport(id) {
       appState.transports = appState.transports.filter((t) => t.id !== id);
+      if (editingTransportId === id) editingTransportId = null;
       saveState();
       renderTransports();
     }
 
     /**
-     * ==================== 5. 공통 시간표 & 개인 일정 ====================
+     * ==================== 5. 공통 시간표 & 개인 일정 (추가 / 수정 / 삭제) ====================
      */
     function renderSchedule() {
       const days = appState.scheduleDays || [];
@@ -1645,6 +1847,7 @@
 
       const listEl = document.getElementById("scheduleList");
       if (items.length === 0) {
+        editingScheduleId = null;
         listEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">${escapeHtml(
           currentDay.dayLabel
         )}에 등록된 공통 일정이 없습니다.</div>`;
@@ -1652,35 +1855,57 @@
       }
 
       listEl.innerHTML = items
-        .map(
-          (item) => `
-          <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-start gap-3">
-              <span class="badge-blue shrink-0 mt-0.5">${escapeHtml(item.time || "시간미정")}</span>
-              <div class="space-y-0.5">
-                <div class="font-bold text-inkSlate">
-                  ${escapeHtml(item.title)}
-                  ${item.place ? `<span class="font-medium text-accentBlue ml-1.5">@ ${escapeHtml(item.place)}</span>` : ""}
+        .map((item) => {
+          if (editingScheduleId === item.id) {
+            return `
+              <div class="bg-bgSurface p-4 rounded-xl border border-accentBlue space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input type="time" id="editSchTime_${item.id}" class="input-base bg-cardWhite" value="${escapeHtml(item.time || "")}" />
+                  <input type="text" id="editSchTitle_${item.id}" class="input-base bg-cardWhite" value="${escapeHtml(item.title)}" placeholder="일정 내용" />
+                  <input type="text" id="editSchPlace_${item.id}" class="input-base bg-cardWhite" value="${escapeHtml(item.place || "")}" placeholder="장소명" />
                 </div>
-                ${item.memo ? `<p class="text-inkSlate/75">${escapeHtml(item.memo)}</p>` : ""}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input type="text" id="editSchMemo_${item.id}" class="input-base bg-cardWhite" value="${escapeHtml(item.memo || "")}" placeholder="세부 메모" />
+                  <input type="url" id="editSchUrl_${item.id}" class="input-base bg-cardWhite" value="${escapeHtml(item.url || "")}" placeholder="관련 링크 URL" />
+                </div>
+                <div class="flex justify-end gap-2">
+                  <button onclick="cancelEditScheduleItem()" class="btn-outline py-1 px-3">취소</button>
+                  <button onclick="saveEditScheduleItem('${item.id}')" class="btn-primary py-1 px-3">저장</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-start gap-3">
+                <span class="badge-blue shrink-0 mt-0.5">${escapeHtml(item.time || "시간미정")}</span>
+                <div class="space-y-0.5">
+                  <div class="font-bold text-inkSlate">
+                    ${escapeHtml(item.title)}
+                    ${item.place ? `<span class="font-medium text-accentBlue ml-1.5">@ ${escapeHtml(item.place)}</span>` : ""}
+                  </div>
+                  ${item.memo ? `<p class="text-inkSlate/75">${escapeHtml(item.memo)}</p>` : ""}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
+                ${
+                  item.url
+                    ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-1 px-2.5">링크</a>`
+                    : ""
+                }
+                <button onclick="editScheduleItem('${item.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
+                <button onclick="deleteScheduleItem('${item.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2">삭제</button>
               </div>
             </div>
-            <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
-              ${
-                item.url
-                  ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn-outline py-1 px-2.5">링크</a>`
-                  : ""
-              }
-              <button onclick="deleteScheduleItem('${item.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
-            </div>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     }
 
     function selectDay(idx) {
       activeDayIndex = idx;
+      editingScheduleId = null;
       renderSchedule();
     }
 
@@ -1691,6 +1916,7 @@
         items: []
       });
       activeDayIndex = appState.scheduleDays.length - 1;
+      editingScheduleId = null;
       saveState();
       renderSchedule();
       showToast(`Day ${nextNum} 탭이 추가되었습니다.`);
@@ -1706,6 +1932,7 @@
         d.dayLabel = `Day ${i + 1}`;
       });
       activeDayIndex = Math.max(0, activeDayIndex - 1);
+      editingScheduleId = null;
       saveState();
       renderSchedule();
       showToast("일차가 삭제되었습니다.");
@@ -1748,14 +1975,48 @@
       showToast("공통 일정이 추가되었습니다.");
     }
 
+    function editScheduleItem(itemId) {
+      editingScheduleId = itemId;
+      renderSchedule();
+    }
+
+    function cancelEditScheduleItem() {
+      editingScheduleId = null;
+      renderSchedule();
+    }
+
+    function saveEditScheduleItem(itemId) {
+      const day = appState.scheduleDays[activeDayIndex];
+      const item = (day.items || []).find((i) => i.id === itemId);
+      if (!item) return;
+
+      const title = document.getElementById("editSchTitle_" + itemId).value.trim();
+      if (!title) {
+        showToast("일정 내용을 입력해주세요.");
+        return;
+      }
+
+      item.time = document.getElementById("editSchTime_" + itemId).value;
+      item.title = title;
+      item.place = document.getElementById("editSchPlace_" + itemId).value.trim();
+      item.memo = document.getElementById("editSchMemo_" + itemId).value.trim();
+      item.url = document.getElementById("editSchUrl_" + itemId).value.trim();
+
+      editingScheduleId = null;
+      saveState();
+      renderSchedule();
+      showToast("공통 일정이 수정되었습니다.");
+    }
+
     function deleteScheduleItem(itemId) {
       const day = appState.scheduleDays[activeDayIndex];
       day.items = (day.items || []).filter((i) => i.id !== itemId);
+      if (editingScheduleId === itemId) editingScheduleId = null;
       saveState();
       renderSchedule();
     }
 
-    /* 각자 개인 일정 */
+    /* 각자 개인 일정 (추가 / 수정 / 삭제) */
     function renderPersonalScheduleSection() {
       const members = appState.members || [];
       const tabsEl = document.getElementById("personalMemberTabs");
@@ -1787,28 +2048,46 @@
 
       const pItems = (appState.personalSchedules || {})[selectedPersonalMemberId] || [];
       if (pItems.length === 0) {
+        editingPersonalScheduleId = null;
         listEl.innerHTML = `<div class="text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 개인 일정이 없습니다. 자유시간 계획이나 개인 메모를 적어보세요.</div>`;
         return;
       }
 
       const sorted = [...pItems].sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
       listEl.innerHTML = sorted
-        .map(
-          (item) => `
-          <div class="bg-bgSurface px-3.5 py-2.5 rounded-xl border border-inkSlate/10 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              ${item.time ? `<span class="badge-slate">${escapeHtml(item.time)}</span>` : ""}
-              <span class="text-inkSlate">${escapeHtml(item.content)}</span>
+        .map((item) => {
+          if (editingPersonalScheduleId === item.id) {
+            return `
+              <div class="bg-bgSurface p-3 rounded-xl border border-accentBlue flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input type="time" id="editPSchTime_${item.id}" class="input-base bg-cardWhite sm:w-36" value="${escapeHtml(item.time || "")}" />
+                <input type="text" id="editPSchContent_${item.id}" class="input-base bg-cardWhite flex-1" value="${escapeHtml(item.content)}" onkeydown="if(event.key==='Enter') saveEditPersonalSchedule('${item.id}')" />
+                <div class="flex justify-end gap-1.5">
+                  <button onclick="cancelEditPersonalSchedule()" class="btn-outline py-1 px-2.5">취소</button>
+                  <button onclick="saveEditPersonalSchedule('${item.id}')" class="btn-primary py-1 px-2.5">저장</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="bg-bgSurface px-3.5 py-2.5 rounded-xl border border-inkSlate/10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                ${item.time ? `<span class="badge-slate">${escapeHtml(item.time)}</span>` : ""}
+                <span class="text-inkSlate">${escapeHtml(item.content)}</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="editPersonalSchedule('${item.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
+                <button onclick="deletePersonalSchedule('${item.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2">삭제</button>
+              </div>
             </div>
-            <button onclick="deletePersonalSchedule('${item.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
-          </div>
-        `
-        )
+          `;
+        })
         .join("");
     }
 
     function selectPersonalMember(memberId) {
       selectedPersonalMemberId = memberId;
+      editingPersonalScheduleId = null;
       renderPersonalScheduleSection();
     }
 
@@ -1843,17 +2122,49 @@
       renderPersonalScheduleSection();
     }
 
+    function editPersonalSchedule(itemId) {
+      editingPersonalScheduleId = itemId;
+      renderPersonalScheduleSection();
+    }
+
+    function cancelEditPersonalSchedule() {
+      editingPersonalScheduleId = null;
+      renderPersonalScheduleSection();
+    }
+
+    function saveEditPersonalSchedule(itemId) {
+      if (!selectedPersonalMemberId) return;
+      const list = (appState.personalSchedules || {})[selectedPersonalMemberId] || [];
+      const item = list.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const content = document.getElementById("editPSchContent_" + itemId).value.trim();
+      if (!content) {
+        showToast("개인 일정 내용을 입력해주세요.");
+        return;
+      }
+
+      item.time = document.getElementById("editPSchTime_" + itemId).value;
+      item.content = content;
+
+      editingPersonalScheduleId = null;
+      saveState();
+      renderPersonalScheduleSection();
+      showToast("개인 일정이 수정되었습니다.");
+    }
+
     function deletePersonalSchedule(itemId) {
       if (!selectedPersonalMemberId) return;
       appState.personalSchedules[selectedPersonalMemberId] = (
         appState.personalSchedules[selectedPersonalMemberId] || []
       ).filter((i) => i.id !== itemId);
+      if (editingPersonalScheduleId === itemId) editingPersonalScheduleId = null;
       saveState();
       renderPersonalScheduleSection();
     }
 
     /**
-     * ==================== 6. 준비물 체크리스트 ====================
+     * ==================== 6. 준비물 체크리스트 (추가 / 수정 / 삭제) ====================
      */
     function addQuickChecklistMember() {
       const input = document.getElementById("quickChecklistMemberInput");
@@ -1884,7 +2195,6 @@
     function renderChecklists() {
       const members = appState.members || [];
 
-      // 상단 참가 인원 배지 현황
       const summaryBadgesEl = document.getElementById("checklistMemberSummaryBadges");
       if (summaryBadgesEl) {
         if (members.length === 0) {
@@ -1910,23 +2220,40 @@
       const shared = appState.sharedChecklist || [];
 
       if (shared.length === 0) {
+        editingSharedItemId = null;
         sharedEl.innerHTML = `<div class="text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 공용 준비물이 없습니다. 위 입력창에서 추가해보세요.</div>`;
       } else {
         sharedEl.innerHTML = shared
-          .map(
-            (item) => `
-            <div class="bg-bgSurface px-3.5 py-2.5 rounded-xl border border-inkSlate/10 flex items-center justify-between gap-2">
-              <label class="flex items-center gap-2.5 cursor-pointer flex-1">
-                <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleSharedItem('${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
-                <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate font-medium"}">${escapeHtml(
-              item.text
-            )}</span>
-                ${item.assignee ? `<span class="badge-blue ml-auto">${escapeHtml(item.assignee)}</span>` : ""}
-              </label>
-              <button onclick="deleteSharedItem('${item.id}')" class="btn-ghost text-inkSlate/60">삭제</button>
-            </div>
-          `
-          )
+          .map((item) => {
+            if (editingSharedItemId === item.id) {
+              return `
+                <div class="bg-bgSurface p-3 rounded-xl border border-accentBlue space-y-2">
+                  <input type="text" id="editSharedText_${item.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(item.text)}" placeholder="공용 품목" onkeydown="if(event.key==='Enter') saveEditSharedItem('${item.id}')" />
+                  <div class="flex gap-2">
+                    <input type="text" id="editSharedAssignee_${item.id}" list="memberDatalist" class="input-base bg-cardWhite flex-1" value="${escapeHtml(item.assignee || "")}" placeholder="담당자 (선택)" onkeydown="if(event.key==='Enter') saveEditSharedItem('${item.id}')" />
+                    <button onclick="cancelEditSharedItem()" class="btn-outline py-1 px-2.5">취소</button>
+                    <button onclick="saveEditSharedItem('${item.id}')" class="btn-primary py-1 px-2.5">저장</button>
+                  </div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="bg-bgSurface px-3.5 py-2.5 rounded-xl border border-inkSlate/10 flex items-center justify-between gap-2">
+                <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                  <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleSharedItem('${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
+                  <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate font-medium"}">${escapeHtml(
+                item.text
+              )}</span>
+                  ${item.assignee ? `<span class="badge-blue ml-auto">${escapeHtml(item.assignee)}</span>` : ""}
+                </label>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="editSharedItem('${item.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
+                  <button onclick="deleteSharedItem('${item.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2">삭제</button>
+                </div>
+              </div>
+            `;
+          })
           .join("");
       }
 
@@ -2008,17 +2335,37 @@
                   pList.length === 0
                     ? `<div class="text-center py-4 text-inkSlate/55 bg-cardWhite rounded-lg border border-inkSlate/10">아직 등록된 개인 준비물이 없습니다.</div>`
                     : pList
-                        .map(
-                          (item) => `
-                          <div class="bg-cardWhite px-3 py-2 rounded-lg border border-inkSlate/10 flex items-center justify-between gap-2">
-                            <label class="flex items-center gap-2.5 cursor-pointer flex-1">
-                              <input type="checkbox" ${item.checked ? "checked" : ""} onchange="togglePersonalItemForMember('${m.id}', '${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
-                              <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate"}">${escapeHtml(item.text)}</span>
-                            </label>
-                            <button onclick="deletePersonalItemForMember('${m.id}', '${item.id}')" class="btn-ghost text-inkSlate/60 py-0.5 px-2">삭제</button>
-                          </div>
-                        `
-                        )
+                        .map((item) => {
+                          const itemKey = `${m.id}:${item.id}`;
+                          if (editingPersonalItemKey === itemKey) {
+                            return `
+                              <div class="bg-cardWhite p-2.5 rounded-lg border border-accentBlue flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  id="editPersonalItem_${m.id}_${item.id}"
+                                  class="input-base flex-1"
+                                  value="${escapeHtml(item.text)}"
+                                  onkeydown="if(event.key==='Enter') saveEditPersonalItem('${m.id}', '${item.id}')"
+                                />
+                                <button onclick="cancelEditPersonalItem()" class="btn-outline py-1 px-2.5">취소</button>
+                                <button onclick="saveEditPersonalItem('${m.id}', '${item.id}')" class="btn-primary py-1 px-2.5">저장</button>
+                              </div>
+                            `;
+                          }
+
+                          return `
+                            <div class="bg-cardWhite px-3 py-2 rounded-lg border border-inkSlate/10 flex items-center justify-between gap-2">
+                              <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+                                <input type="checkbox" ${item.checked ? "checked" : ""} onchange="togglePersonalItemForMember('${m.id}', '${item.id}')" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
+                                <span class="${item.checked ? "line-through text-inkSlate/45" : "text-inkSlate"}">${escapeHtml(item.text)}</span>
+                              </label>
+                              <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="editPersonalItem('${m.id}', '${item.id}')" class="btn-ghost text-accentBlue py-0.5 px-2">수정</button>
+                                <button onclick="deletePersonalItemForMember('${m.id}', '${item.id}')" class="btn-ghost text-inkSlate/60 py-0.5 px-2">삭제</button>
+                              </div>
+                            </div>
+                          `;
+                        })
                         .join("")
                 }
               </div>
@@ -2047,6 +2394,34 @@
       renderChecklists();
     }
 
+    function editSharedItem(id) {
+      editingSharedItemId = id;
+      renderChecklists();
+    }
+
+    function cancelEditSharedItem() {
+      editingSharedItemId = null;
+      renderChecklists();
+    }
+
+    function saveEditSharedItem(id) {
+      const item = (appState.sharedChecklist || []).find((i) => i.id === id);
+      if (!item) return;
+
+      const text = document.getElementById("editSharedText_" + id).value.trim();
+      if (!text) {
+        showToast("품목명을 입력해주세요.");
+        return;
+      }
+
+      item.text = text;
+      item.assignee = document.getElementById("editSharedAssignee_" + id).value.trim();
+      editingSharedItemId = null;
+      saveState();
+      renderChecklists();
+      showToast("공용 준비물이 수정되었습니다.");
+    }
+
     function toggleSharedItem(id) {
       const target = appState.sharedChecklist.find((i) => i.id === id);
       if (target) target.checked = !target.checked;
@@ -2056,12 +2431,14 @@
 
     function deleteSharedItem(id) {
       appState.sharedChecklist = appState.sharedChecklist.filter((i) => i.id !== id);
+      if (editingSharedItemId === id) editingSharedItemId = null;
       saveState();
       renderChecklists();
     }
 
     function selectChecklistMember(memberId) {
       selectedChecklistMemberId = memberId;
+      editingPersonalItemKey = null;
       renderChecklists();
     }
 
@@ -2087,6 +2464,34 @@
       renderChecklists();
     }
 
+    function editPersonalItem(memberId, itemId) {
+      editingPersonalItemKey = `${memberId}:${itemId}`;
+      renderChecklists();
+    }
+
+    function cancelEditPersonalItem() {
+      editingPersonalItemKey = null;
+      renderChecklists();
+    }
+
+    function saveEditPersonalItem(memberId, itemId) {
+      const list = (appState.personalChecklists || {})[memberId] || [];
+      const item = list.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const text = document.getElementById(`editPersonalItem_${memberId}_${itemId}`).value.trim();
+      if (!text) {
+        showToast("준비물 이름을 입력해주세요.");
+        return;
+      }
+
+      item.text = text;
+      editingPersonalItemKey = null;
+      saveState();
+      renderChecklists();
+      showToast("개인 준비물이 수정되었습니다.");
+    }
+
     function togglePersonalItemForMember(memberId, itemId) {
       const list = (appState.personalChecklists || {})[memberId] || [];
       const target = list.find((i) => i.id === itemId);
@@ -2098,6 +2503,7 @@
     function deletePersonalItemForMember(memberId, itemId) {
       if (!appState.personalChecklists || !appState.personalChecklists[memberId]) return;
       appState.personalChecklists[memberId] = appState.personalChecklists[memberId].filter((i) => i.id !== itemId);
+      if (editingPersonalItemKey === `${memberId}:${itemId}`) editingPersonalItemKey = null;
       saveState();
       renderChecklists();
     }
@@ -2140,7 +2546,7 @@
     }
 
     /**
-     * ==================== 7. 예상 비용 & 자동 N빵 정산 ====================
+     * ==================== 7. 예상 비용 & 자동 N빵 정산 (추가 / 수정 / 삭제) ====================
      */
     function addQuickBudgetMember() {
       const input = document.getElementById("quickBudgetMemberInput");
@@ -2178,11 +2584,17 @@
       checkboxes.forEach((chk) => (chk.checked = !allChecked));
     }
 
+    function toggleAllEditExpParticipants(expId) {
+      const checkboxes = Array.from(document.querySelectorAll(`.edit-exp-part-chk-${expId}`));
+      if (checkboxes.length === 0) return;
+      const allChecked = checkboxes.every((chk) => chk.checked);
+      checkboxes.forEach((chk) => (chk.checked = !allChecked));
+    }
+
     function renderBudgetAndSettlement() {
       const members = appState.members || [];
       const expenses = appState.expenses || [];
 
-      // 상단 N빵 인원 배지 리스트 렌더링
       const memberBadgesEl = document.getElementById("budgetMemberBadges");
       if (members.length === 0) {
         memberBadgesEl.innerHTML = `<span class="text-inkSlate/60">아직 등록된 N빵 인원이 없습니다. 위 입력창에서 이름을 등록해 주세요.</span>`;
@@ -2230,30 +2642,79 @@
       document.getElementById("perPersonExpenseVal").textContent = `${perPerson.toLocaleString()}원`;
       document.getElementById("expenseCountVal").textContent = `${expenses.length}건`;
 
+      const categories = ["숙박비", "장보기/식비", "교통/유류비", "카페/간식", "입장/레저", "기타"];
       const expListEl = document.getElementById("expenseList");
+
       if (expenses.length === 0) {
+        editingExpenseId = null;
         expListEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 지출 내역이 없습니다. 위 폼에서 비용을 추가해 주세요.</div>`;
       } else {
         expListEl.innerHTML = expenses
-          .map(
-            (e) => `
-            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="badge-slate">${escapeHtml(e.category)}</span>
-                  <span class="font-bold text-inkSlate">${escapeHtml(e.title)}</span>
-                  <span class="font-bold text-accentBlue">${Number(e.amount).toLocaleString()}원</span>
+          .map((e) => {
+            if (editingExpenseId === e.id) {
+              const allCandidateNames = Array.from(
+                new Set([...members.map((m) => m.name), ...(e.participants || []), e.payer].filter(Boolean))
+              );
+              return `
+                <div class="bg-bgSurface p-4 rounded-xl border border-accentBlue space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <select id="editExpCat_${e.id}" class="input-base bg-cardWhite">
+                      ${categories
+                        .map((c) => `<option value="${c}" ${e.category === c ? "selected" : ""}>${c}</option>`)
+                        .join("")}
+                    </select>
+                    <input type="text" id="editExpTitle_${e.id}" class="input-base bg-cardWhite" value="${escapeHtml(e.title)}" placeholder="항목명" />
+                    <input type="number" id="editExpAmount_${e.id}" class="input-base bg-cardWhite" value="${Number(e.amount)}" placeholder="금액 (원)" min="0" />
+                    <input type="text" id="editExpPayer_${e.id}" list="memberDatalist" class="input-base bg-cardWhite" value="${escapeHtml(e.payer)}" placeholder="결제자 이름" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="font-medium text-inkSlate">N빵 정산 대상자 수정</span>
+                      <button type="button" onclick="toggleAllEditExpParticipants('${e.id}')" class="btn-ghost text-accentBlue py-0.5 px-2">전체 선택 / 해제</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      ${allCandidateNames
+                        .map((name) => {
+                          const isChecked = (e.participants || []).includes(name);
+                          return `
+                            <label class="inline-flex items-center gap-1.5 bg-cardWhite px-3 py-1.5 rounded-lg border border-inkSlate/15 cursor-pointer">
+                              <input type="checkbox" value="${escapeHtml(name)}" ${isChecked ? "checked" : ""} class="edit-exp-part-chk-${e.id} accent-[#2563EB]" />
+                              <span>${escapeHtml(name)}</span>
+                            </label>
+                          `;
+                        })
+                        .join("")}
+                    </div>
+                  </div>
+                  <div class="flex justify-end gap-2">
+                    <button onclick="cancelEditExpense()" class="btn-outline py-1 px-3">취소</button>
+                    <button onclick="saveEditExpense('${e.id}')" class="btn-primary py-1 px-3">저장</button>
+                  </div>
                 </div>
-                <p class="text-inkSlate/75">
-                  결제자: <strong class="text-inkSlate">${escapeHtml(e.payer)}</strong> · 정산 대상(${(e.participants || []).length}명): ${escapeHtml(
-              (e.participants || []).join(", ")
-            )}
-                </p>
+              `;
+            }
+
+            return `
+              <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="badge-slate">${escapeHtml(e.category)}</span>
+                    <span class="font-bold text-inkSlate">${escapeHtml(e.title)}</span>
+                    <span class="font-bold text-accentBlue">${Number(e.amount).toLocaleString()}원</span>
+                  </div>
+                  <p class="text-inkSlate/75">
+                    결제자: <strong class="text-inkSlate">${escapeHtml(e.payer)}</strong> · 정산 대상(${(e.participants || []).length}명): ${escapeHtml(
+                (e.participants || []).join(", ")
+              )}
+                  </p>
+                </div>
+                <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
+                  <button onclick="editExpense('${e.id}')" class="btn-ghost text-accentBlue py-1 px-2.5">수정</button>
+                  <button onclick="deleteExpense('${e.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2.5">삭제</button>
+                </div>
               </div>
-              <button onclick="deleteExpense('${e.id}')" class="btn-ghost text-inkSlate/60 self-end sm:self-center">삭제</button>
-            </div>
-          `
-          )
+            `;
+          })
           .join("");
       }
 
@@ -2306,7 +2767,6 @@
         }
       });
 
-      // 개인별 지불/부담/차액 요약 카드 렌더링
       const allNames = Object.keys(balances);
       if (allNames.length > 0) {
         balanceSummaryEl.innerHTML = allNames
@@ -2417,7 +2877,6 @@
         return;
       }
 
-      // 결제자가 참가 인원 목록에 없으면 자동 등록
       if (!(appState.members || []).some((m) => m.name === payer)) {
         appState.members.push({
           id: "m_" + Date.now(),
@@ -2452,8 +2911,69 @@
       showToast("지출 내역이 추가되었습니다.");
     }
 
+    function editExpense(id) {
+      editingExpenseId = id;
+      renderBudgetAndSettlement();
+    }
+
+    function cancelEditExpense() {
+      editingExpenseId = null;
+      renderBudgetAndSettlement();
+    }
+
+    function saveEditExpense(id) {
+      const exp = (appState.expenses || []).find((e) => e.id === id);
+      if (!exp) return;
+
+      const category = document.getElementById("editExpCat_" + id).value;
+      const title = document.getElementById("editExpTitle_" + id).value.trim();
+      const amount = Number(document.getElementById("editExpAmount_" + id).value);
+      const payer = document.getElementById("editExpPayer_" + id).value.trim();
+      const checkedParts = Array.from(document.querySelectorAll(`.edit-exp-part-chk-${id}:checked`)).map(
+        (el) => el.value
+      );
+
+      if (!title) {
+        showToast("항목명을 입력해주세요.");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast("올바른 금액을 입력해주세요.");
+        return;
+      }
+      if (!payer) {
+        showToast("결제자 이름을 입력해주세요.");
+        return;
+      }
+      if (checkedParts.length === 0) {
+        showToast("최소 1명 이상의 정산 대상자를 선택해주세요.");
+        return;
+      }
+
+      if (!(appState.members || []).some((m) => m.name === payer)) {
+        appState.members.push({
+          id: "m_" + Date.now(),
+          name: payer,
+          role: "정산참여",
+          phone: ""
+        });
+      }
+
+      exp.category = category;
+      exp.title = title;
+      exp.amount = amount;
+      exp.payer = payer;
+      exp.participants = checkedParts;
+
+      editingExpenseId = null;
+      saveState();
+      renderAll();
+      showToast("지출 내역과 N빵 정산이 수정되었습니다.");
+    }
+
     function deleteExpense(id) {
       appState.expenses = appState.expenses.filter((e) => e.id !== id);
+      if (editingExpenseId === id) editingExpenseId = null;
       saveState();
       renderAll();
     }
@@ -2465,7 +2985,6 @@
       canvas = document.getElementById("drawingCanvas");
       ctx = canvas.getContext("2d");
 
-      // 고해상도 작업용 오프스크린 캔버스 초기화
       offscreenCanvas = document.createElement("canvas");
       offscreenCanvas.width = 1600;
       offscreenCanvas.height = 1000;
@@ -2481,7 +3000,6 @@
         }
       });
 
-      // 마우스 이벤트 (그리기 + 팬 이동 + 스페이스바/휠클릭 이동)
       canvas.addEventListener("mousedown", (e) => {
         const rect = canvas.getBoundingClientRect();
         const clientX = e.clientX - rect.left;
@@ -2538,7 +3056,6 @@
         }
       });
 
-      // 마우스 휠 확대/축소
       canvas.addEventListener(
         "wheel",
         (e) => {
@@ -2552,7 +3069,6 @@
         { passive: false }
       );
 
-      // 터치 이벤트 (1손가락 그리기/이동, 2손가락 핀치 줌/이동)
       let lastTouchDist = null;
       canvas.addEventListener(
         "touchstart",
@@ -2639,7 +3155,6 @@
         }
       });
 
-      // 클립보드 이미지 붙여넣기 (Ctrl+V / Cmd+V)
       window.addEventListener("paste", (e) => {
         if (activeTab !== "canvas") return;
         const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
@@ -2685,7 +3200,6 @@
       ctx.translate(canvasOffsetX, canvasOffsetY);
       ctx.scale(canvasScale, canvasScale);
 
-      // 도화지 외곽선 및 본문 렌더링
       ctx.drawImage(offscreenCanvas, 0, 0);
       ctx.strokeStyle = "rgba(30, 41, 59, 0.25)";
       ctx.lineWidth = 2 / canvasScale;
@@ -2748,7 +3262,6 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          // 현재 보고 있는 화면 중앙 좌표 계산 후 적절한 크기로 삽입
           const viewCenter = screenToWorldCoords(canvas.width / 2, canvas.height / 2);
           const maxW = 600;
           const maxH = 450;
@@ -2873,6 +3386,14 @@
       appState = getInitialEmptyData();
       selectedPersonalMemberId = null;
       selectedChecklistMemberId = null;
+      editingMemberId = null;
+      editingStoreId = null;
+      editingTransportId = null;
+      editingScheduleId = null;
+      editingPersonalScheduleId = null;
+      editingSharedItemId = null;
+      editingPersonalItemKey = null;
+      editingExpenseId = null;
       activeDayIndex = 0;
       saveState(false, true);
       renderAll();
