@@ -406,33 +406,35 @@
       <div class="card-box p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="sec-title text-inkSlate">인원별 개별 교통편 & 집결 시간</h2>
-            <p class="text-inkSlate/70 mt-0.5">각자 다른 곳에서 출발하는 인원들의 이동 수단과 도착 예정 시간을 등록·수정합니다.</p>
+            <h2 class="sec-title text-inkSlate">인원별 개별 교통편 & 환승 경로</h2>
+            <p class="text-inkSlate/70 mt-0.5">환승을 포함해 하나의 이동편에 여러 교통수단과 구간별 출발·도착 시간을 등록하고 수정합니다.</p>
           </div>
-          <button onclick="toggleForm('transportFormWrap')" class="btn-primary self-start sm:self-auto">+ 교통편 등록</button>
+          <button onclick="openNewTransportForm()" class="btn-primary self-start sm:self-auto">+ 이동편 등록</button>
         </div>
 
-        <div id="transportFormWrap" class="hidden bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-4 space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input type="text" id="trPersonInput" list="memberDatalist" class="input-base bg-cardWhite" placeholder="이름 (탑승자 / 운전자)" />
-            <select id="trMethodInput" class="input-base bg-cardWhite">
-              <option value="KTX / 기차">KTX / 기차</option>
-              <option value="고속 / 시외버스">고속 / 시외버스</option>
-              <option value="자차 / 렌터카">자차 / 렌터카</option>
-              <option value="카풀 동승">카풀 동승</option>
-              <option value="항공편">항공편</option>
-              <option value="기타">기타</option>
-            </select>
-            <input type="time" id="trArrivalTimeInput" class="input-base bg-cardWhite" title="도착 예정 시간" />
+        <div id="transportFormWrap" class="hidden bg-bgSurface p-4 rounded-xl border border-inkSlate/10 mb-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1 font-medium text-inkSlate">탑승자 / 운전자 이름</label>
+              <input type="text" id="trPersonInput" list="memberDatalist" class="input-base bg-cardWhite w-full" placeholder="이름 (예: 김철수)" />
+            </div>
+            <div>
+              <label class="block mb-1 font-medium text-inkSlate">전체 이동 메모 (선택)</label>
+              <input type="text" id="trFinalNoteInput" class="input-base bg-cardWhite w-full" placeholder="예: 최종 집결지 강릉역 2번 출구 / 카풀 동승" />
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input type="text" id="trOriginInput" class="input-base bg-cardWhite" placeholder="출발지 (예: 서울역)" />
-            <input type="text" id="trDestInput" class="input-base bg-cardWhite" placeholder="도착/집결지 (예: 강릉역)" />
-            <input type="text" id="trNoteInput" class="input-base bg-cardWhite" placeholder="메모 (예: 4호차 5A / 동승자 등)" />
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-inkSlate">이동 및 환승 구간 설정</span>
+              <button type="button" onclick="addNewTransportLeg()" class="btn-outline py-1 px-3">+ 환승 구간 추가</button>
+            </div>
+            <div id="trNewLegsContainer" class="space-y-2.5"></div>
           </div>
-          <div class="flex justify-end gap-2">
+
+          <div class="flex justify-end gap-2 pt-1 border-t border-inkSlate/10">
             <button onclick="toggleForm('transportFormWrap')" class="btn-outline">취소</button>
-            <button onclick="addTransport()" class="btn-primary">등록하기</button>
+            <button onclick="addTransport()" class="btn-primary">이동편 등록하기</button>
           </div>
         </div>
 
@@ -823,6 +825,8 @@
     let editingMemberId = null;
     let editingStoreId = null;
     let editingTransportId = null;
+    let editingTransportDraft = null;
+    let newTransportLegs = [];
     let editingScheduleId = null;
     let editingPersonalScheduleId = null;
     let editingSharedItemId = null;
@@ -856,12 +860,12 @@
     let lastDrawPoint = null;
 
     /**
-     * 초기 빈 데이터 구조 반환
+     * ==================== 1. 초기 데이터 구조, 로컬/Firestore 저장 및 토스트 ====================
      */
     function getInitialEmptyData() {
       return {
         meta: {
-          title: "",
+          title: "새 여행 계획 (제목 입력)",
           startDate: "",
           endDate: ""
         },
@@ -876,12 +880,7 @@
         },
         stores: [],
         transports: [],
-        scheduleDays: [
-          {
-            dayLabel: "Day 1",
-            items: []
-          }
-        ],
+        scheduleDays: [{ dayLabel: "Day 1", items: [] }],
         personalSchedules: {},
         sharedChecklist: [],
         personalChecklists: {},
@@ -890,120 +889,110 @@
       };
     }
 
-    /**
-     * 로컬 스토리지에서 초기 상태 불러오기
-     */
     function loadInitialState() {
-      const emptyBase = getInitialEmptyData();
+      const base = getInitialEmptyData();
       try {
-        const saved = localStorage.getItem(STORAGE_KEY_DATA);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          appState = {
-            meta: parsed.meta || emptyBase.meta,
-            members: parsed.members || [],
-            accommodation: parsed.accommodation || emptyBase.accommodation,
-            stores: parsed.stores || [],
-            transports: parsed.transports || [],
-            scheduleDays: parsed.scheduleDays && parsed.scheduleDays.length > 0 ? parsed.scheduleDays : emptyBase.scheduleDays,
-            personalSchedules: parsed.personalSchedules || {},
-            sharedChecklist: parsed.sharedChecklist || [],
-            personalChecklists: parsed.personalChecklists || {},
-            expenses: parsed.expenses || [],
-            canvasDataUrl: parsed.canvasDataUrl || ""
-          };
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        if (!raw) {
+          appState = base;
           return;
         }
+        const parsed = JSON.parse(raw);
+        appState = {
+          ...base,
+          ...parsed,
+          meta: { ...base.meta, ...(parsed.meta || {}) },
+          accommodation: { ...base.accommodation, ...(parsed.accommodation || {}) },
+          members: Array.isArray(parsed.members) ? parsed.members : [],
+          stores: Array.isArray(parsed.stores) ? parsed.stores : [],
+          transports: Array.isArray(parsed.transports) ? parsed.transports : [],
+          scheduleDays:
+            Array.isArray(parsed.scheduleDays) && parsed.scheduleDays.length > 0
+              ? parsed.scheduleDays
+              : base.scheduleDays,
+          personalSchedules: parsed.personalSchedules && typeof parsed.personalSchedules === "object" ? parsed.personalSchedules : {},
+          sharedChecklist: Array.isArray(parsed.sharedChecklist) ? parsed.sharedChecklist : [],
+          personalChecklists: parsed.personalChecklists && typeof parsed.personalChecklists === "object" ? parsed.personalChecklists : {},
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          canvasDataUrl: typeof parsed.canvasDataUrl === "string" ? parsed.canvasDataUrl : ""
+        };
       } catch (e) {
-        console.error("초기 데이터 로드 오류:", e);
+        appState = base;
       }
-      appState = emptyBase;
     }
 
-    /**
-     * 하단 토스트 알림 메시지 표시 (alert() 대체)
-     */
     function showToast(message) {
       const container = document.getElementById("toastContainer");
       if (!container) return;
-
-      const toast = document.createElement("div");
-      toast.className = "bg-inkSlate text-cardWhite px-4 py-2.5 rounded-xl shadow-md transition-opacity duration-200 pointer-events-auto";
-      toast.textContent = message;
-      container.appendChild(toast);
-
+      const el = document.createElement("div");
+      el.className =
+        "bg-inkSlate text-cardWhite px-4 py-2.5 rounded-xl border border-cardWhite/15 shadow-sm transition-opacity duration-200 pointer-events-auto";
+      el.textContent = message;
+      container.appendChild(el);
       setTimeout(() => {
-        toast.style.opacity = "0";
-        setTimeout(() => {
-          if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 200);
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 220);
       }, 2600);
     }
 
-    /**
-     * 상태 저장 (로컬 스토리지 + Cloud Firestore 실시간 동기화)
-     */
-    function saveState(skipFirebase = false, saveCanvas = false) {
-      try {
-        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
-      } catch (e) {
-        console.error("로컬 저장 오류:", e);
+    function updateSyncStatusUI(connected, labelText) {
+      const badge = document.getElementById("syncStatusBadge");
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncStatusText");
+      if (!badge || !dot || !text) return;
+
+      if (connected) {
+        badge.className = "badge-blue gap-1.5 py-1.5 px-3";
+        dot.className = "w-2 h-2 rounded-full bg-accentBlue inline-block";
+      } else {
+        badge.className = "badge-slate gap-1.5 py-1.5 px-3";
+        dot.className = "w-2 h-2 rounded-full bg-inkSlate/50 inline-block";
       }
-
-      if (!skipFirebase && isFirebaseConnected && fbDocRef && window.FirebaseModular && !isRemoteUpdate) {
-        const { setDoc } = window.FirebaseModular;
-        const mainData = JSON.parse(JSON.stringify(appState));
-        delete mainData.canvasDataUrl;
-
-        setDoc(fbDocRef, mainData).catch((err) => {
-          console.error("Firestore 저장 실패:", err);
-          showToast("Firestore 동기화 오류: 보안 규칙을 확인해주세요.");
-        });
-
-        if (saveCanvas && fbCanvasDocRef) {
-          setDoc(fbCanvasDocRef, { canvasDataUrl: appState.canvasDataUrl || "" }).catch((err) => {
-            console.error("Firestore 그림판 저장 실패:", err);
-          });
-        }
-      }
+      text.textContent = labelText;
     }
 
-    /**
-     * Cloud Firestore 초기화 및 연결 (v11.6.1 Modular SDK)
-     */
-    function initFirebaseFromStorage() {
-      if (!window.FirebaseModular) {
-        window.onFirebaseModuleReady = () => initFirebaseFromStorage();
+    window.onFirebaseModuleReady = function () {
+      if (!isFirebaseConnected) {
+        initFirebaseFromStorage();
+      }
+    };
+
+    function getActiveFirebaseConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_FB_CFG);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (e) {}
+
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try {
+          return JSON.parse(__firebase_config);
+        } catch (e) {}
+      }
+      return GITHUB_FIREBASE_CONFIG;
+    }
+
+    function getActiveRoomId() {
+      const savedRoom = localStorage.getItem(STORAGE_KEY_FB_ROOM);
+      return savedRoom && savedRoom.trim() ? savedRoom.trim() : DEFAULT_ROOM_ID;
+    }
+
+    async function initFirebaseFromStorage() {
+      if (!window.FirebaseModular) return;
+      const cfg = getActiveFirebaseConfig();
+      const roomId = getActiveRoomId();
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        updateSyncStatusUI(false, "로컬 저장 모드");
         return;
       }
-
-      const isEmbeddedEnv = typeof __firebase_config !== "undefined";
-      let configObj = isEmbeddedEnv ? JSON.parse(__firebase_config) : null;
-      let roomId = localStorage.getItem(STORAGE_KEY_FB_ROOM) || DEFAULT_ROOM_ID;
-
-      if (!configObj) {
-        const savedCfgStr = localStorage.getItem(STORAGE_KEY_FB_CFG);
-        if (savedCfgStr) {
-          try {
-            configObj = JSON.parse(savedCfgStr);
-          } catch (e) {
-            console.error("저장된 Firebase 설정 파싱 오류:", e);
-          }
-        } else if (GITHUB_FIREBASE_CONFIG && GITHUB_FIREBASE_CONFIG.apiKey) {
-          configObj = GITHUB_FIREBASE_CONFIG;
-        }
-      }
-
-      if (configObj && configObj.apiKey && configObj.projectId) {
-        connectFirebase(configObj, roomId, false);
-      } else {
-        updateSyncUI(false);
-      }
+      await connectFirebaseModular(cfg, roomId);
     }
 
-    async function connectFirebase(configObj, roomId, notify = true, useNamedApp = false) {
+    async function connectFirebaseModular(cfg, roomId) {
       if (!window.FirebaseModular) {
-        showToast("Firebase 모듈을 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
+        showToast("Firebase SDK를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");
         return;
       }
 
@@ -1028,118 +1017,243 @@
           fbCanvasUnsubscribe = null;
         }
 
-        if (!fbApp || useNamedApp) {
-          const appName = useNamedApp ? "trip_custom_" + Date.now() : undefined;
-          fbApp = appName ? initializeApp(configObj, appName) : initializeApp(configObj);
-          fbAuth = getAuth(fbApp);
-          fbDb = getFirestore(fbApp);
-        }
+        const appInstanceName = "trip_app_" + cfg.projectId + "_" + Date.now();
+        fbApp = initializeApp(cfg, appInstanceName);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
 
         try {
           if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
             await signInWithCustomToken(fbAuth, __initial_auth_token);
-          } else if (!fbAuth.currentUser) {
+          } else {
             await signInAnonymously(fbAuth);
           }
         } catch (authErr) {
-          console.warn("익명 인증 건너뜀:", authErr.code || authErr.message);
+          // 익명 로그인이 비활성화된 경우에도 공개 규칙이면 Firestore 접근 진행
         }
 
-        const appId = typeof __app_id !== "undefined" ? __app_id : DEFAULT_APP_ID;
-        const safeRoom = (roomId || DEFAULT_ROOM_ID).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : DEFAULT_APP_ID;
+        fbDocRef = doc(fbDb, "artifacts", appId, "public", "data", "trip_boards", roomId);
+        fbCanvasDocRef = doc(fbDb, "artifacts", appId, "public", "data", "trip_canvases", roomId);
 
-        fbDocRef = doc(fbDb, "artifacts", appId, "public", "data", "trip_boards", safeRoom);
-        fbCanvasDocRef = doc(fbDb, "artifacts", appId, "public", "data", "trip_boards", safeRoom + "_canvas");
+        let initialBoardChecked = false;
 
         fbUnsubscribe = onSnapshot(
           fbDocRef,
-          (docSnap) => {
+          async (docSnap) => {
             isFirebaseConnected = true;
-            updateSyncUI(true, safeRoom);
+            updateSyncStatusUI(true, `실시간 동기화 (${roomId})`);
 
             if (docSnap.exists()) {
-              const val = docSnap.data();
+              const remoteData = docSnap.data();
+              const base = getInitialEmptyData();
+              const prevCanvasUrl = appState ? appState.canvasDataUrl : "";
+
               isRemoteUpdate = true;
-              const emptyBase = getInitialEmptyData();
-              const currentCanvas = (appState && appState.canvasDataUrl) || "";
               appState = {
-                meta: val.meta || emptyBase.meta,
-                members: val.members || [],
-                accommodation: val.accommodation || emptyBase.accommodation,
-                stores: val.stores || [],
-                transports: val.transports || [],
-                scheduleDays: val.scheduleDays || [{ dayLabel: "Day 1", items: [] }],
-                personalSchedules: val.personalSchedules || {},
-                sharedChecklist: val.sharedChecklist || [],
-                personalChecklists: val.personalChecklists || {},
-                expenses: val.expenses || [],
-                canvasDataUrl: currentCanvas
+                ...base,
+                ...remoteData,
+                meta: { ...base.meta, ...(remoteData.meta || {}) },
+                accommodation: { ...base.accommodation, ...(remoteData.accommodation || {}) },
+                members: Array.isArray(remoteData.members) ? remoteData.members : [],
+                stores: Array.isArray(remoteData.stores) ? remoteData.stores : [],
+                transports: Array.isArray(remoteData.transports) ? remoteData.transports : [],
+                scheduleDays:
+                  Array.isArray(remoteData.scheduleDays) && remoteData.scheduleDays.length > 0
+                    ? remoteData.scheduleDays
+                    : base.scheduleDays,
+                personalSchedules:
+                  remoteData.personalSchedules && typeof remoteData.personalSchedules === "object"
+                    ? remoteData.personalSchedules
+                    : {},
+                sharedChecklist: Array.isArray(remoteData.sharedChecklist) ? remoteData.sharedChecklist : [],
+                personalChecklists:
+                  remoteData.personalChecklists && typeof remoteData.personalChecklists === "object"
+                    ? remoteData.personalChecklists
+                    : {},
+                expenses: Array.isArray(remoteData.expenses) ? remoteData.expenses : [],
+                canvasDataUrl: prevCanvasUrl || ""
               };
               localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
               renderAll();
               isRemoteUpdate = false;
-            } else {
-              const initialMain = JSON.parse(JSON.stringify(appState));
-              delete initialMain.canvasDataUrl;
-              setDoc(fbDocRef, initialMain);
+            } else if (!initialBoardChecked) {
+              initialBoardChecked = true;
+              await saveState(true, false);
             }
           },
-          (error) => {
-            console.error("Firestore 리스너 오류:", error);
+          (err) => {
             isFirebaseConnected = false;
-            updateSyncUI(false);
-            showToast("Firestore 권한 오류: 규칙(Rules)에서 읽기/쓰기를 허용해주세요.");
+            updateSyncStatusUI(false, "로컬 저장 모드");
+            showToast("Firestore 연결 권한을 확인해주세요. (로컬 저장으로 동작합니다)");
           }
         );
 
-        fbCanvasUnsubscribe = onSnapshot(fbCanvasDocRef, (docSnap) => {
-          if (docSnap.exists()) {
-            const val = docSnap.data();
-            const remoteUrl = val.canvasDataUrl || "";
-            if (remoteUrl !== appState.canvasDataUrl) {
-              appState.canvasDataUrl = remoteUrl;
-              localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
-              loadCanvasFromState();
+        fbCanvasUnsubscribe = onSnapshot(
+          fbCanvasDocRef,
+          (canvasSnap) => {
+            if (canvasSnap.exists()) {
+              const cData = canvasSnap.data();
+              if (typeof cData.canvasDataUrl === "string" && cData.canvasDataUrl !== appState.canvasDataUrl) {
+                appState.canvasDataUrl = cData.canvasDataUrl;
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
+                if (activeTab === "canvas") {
+                  loadCanvasFromState();
+                }
+              }
             }
-          }
-        });
-
-        if (notify) showToast("Cloud Firestore 실시간 동기화가 연결되었습니다.");
+          },
+          () => {}
+        );
       } catch (err) {
-        console.error("Firestore 연결 예외:", err);
         isFirebaseConnected = false;
-        updateSyncUI(false);
-        if (notify) showToast("Firebase 연결 중 오류가 발생했습니다.");
+        updateSyncStatusUI(false, "로컬 저장 모드");
       }
     }
 
-    function saveAndConnectFirebase() {
-      const rawJson = document.getElementById("firebaseConfigInput").value.trim();
-      const roomId = document.getElementById("firebaseRoomIdInput").value.trim() || DEFAULT_ROOM_ID;
+    async function saveState(skipRender = false, isCanvasOnly = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appState));
+      } catch (e) {}
 
-      if (!rawJson) {
-        showToast("Firebase Config JSON을 입력해주세요.");
-        return;
+      if (!skipRender) {
+        renderHeaderMeta();
       }
 
-      try {
-        const cleaned = rawJson
-          .replace(/^[^{]*/, "")
-          .replace(/[^}]*$/, "")
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
-        const parsed = JSON.parse(cleaned);
+      if (!isFirebaseConnected || isRemoteUpdate || !window.FirebaseModular) return;
+      const { setDoc } = window.FirebaseModular;
 
-        if (!parsed.apiKey || !parsed.projectId) {
-          showToast("apiKey와 projectId 항목이 필요합니다.");
+      try {
+        if (isCanvasOnly && fbCanvasDocRef) {
+          await setDoc(
+            fbCanvasDocRef,
+            {
+              canvasDataUrl: appState.canvasDataUrl || "",
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+        } else if (!isCanvasOnly && fbDocRef) {
+          const { canvasDataUrl, ...boardWithoutCanvas } = appState;
+          await setDoc(
+            fbDocRef,
+            {
+              ...boardWithoutCanvas,
+              updatedAt: Date.now()
+            },
+            { merge: true }
+          );
+          if (fbCanvasDocRef && canvasDataUrl !== undefined) {
+            await setDoc(
+              fbCanvasDocRef,
+              {
+                canvasDataUrl: canvasDataUrl || "",
+                updatedAt: Date.now()
+              },
+              { merge: true }
+            );
+          }
+        }
+      } catch (err) {
+        showToast("클라우드 동기화 저장 중 오류가 발생했습니다.");
+      }
+    }
+
+    /**
+     * ==================== 2. 탭 전환, 모달 제어, 헤더 및 전체 렌더링 ====================
+     */
+    function switchTab(tabName) {
+      activeTab = tabName;
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.className =
+            "tab-btn px-3.5 py-2 rounded-lg font-semibold whitespace-nowrap transition-colors bg-accentBlue text-cardWhite";
+        } else {
+          btn.className =
+            "tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface";
+        }
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        if (panel.id === `tab-${tabName}`) {
+          panel.classList.remove("hidden");
+        } else {
+          panel.classList.add("hidden");
+        }
+      });
+
+      if (tabName === "canvas") {
+        setTimeout(() => {
+          resizeCanvas();
+          loadCanvasFromState();
+        }, 20);
+      }
+    }
+
+    function toggleForm(formId) {
+      const el = document.getElementById(formId);
+      if (el) el.classList.toggle("hidden");
+    }
+
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function openTripMetaModal() {
+      document.getElementById("metaTitleInput").value = appState.meta.title || "";
+      document.getElementById("metaStartDateInput").value = appState.meta.startDate || "";
+      document.getElementById("metaEndDateInput").value = appState.meta.endDate || "";
+      openModal("tripMetaModal");
+    }
+
+    function saveTripMeta() {
+      const title = document.getElementById("metaTitleInput").value.trim() || "새 여행 계획 (제목 입력)";
+      const startDate = document.getElementById("metaStartDateInput").value;
+      const endDate = document.getElementById("metaEndDateInput").value;
+
+      appState.meta = { title, startDate, endDate };
+      saveState();
+      renderHeaderMeta();
+      closeModal("tripMetaModal");
+      showToast("여행 기본 정보가 저장되었습니다.");
+    }
+
+    function openSettingsModal() {
+      const cfg = getActiveFirebaseConfig();
+      const room = getActiveRoomId();
+      document.getElementById("firebaseRoomIdInput").value = room;
+      document.getElementById("firebaseConfigInput").value = JSON.stringify(cfg, null, 2);
+      openModal("settingsModal");
+    }
+
+    async function saveAndConnectFirebase() {
+      const roomInput = document.getElementById("firebaseRoomIdInput").value.trim() || DEFAULT_ROOM_ID;
+      const cfgRaw = document.getElementById("firebaseConfigInput").value.trim();
+
+      try {
+        const parsedCfg = JSON.parse(cfgRaw);
+        if (!parsedCfg.apiKey || !parsedCfg.projectId) {
+          showToast("apiKey와 projectId가 포함된 올바른 JSON을 입력해주세요.");
           return;
         }
-
-        localStorage.setItem(STORAGE_KEY_FB_CFG, JSON.stringify(parsed));
-        localStorage.setItem(STORAGE_KEY_FB_ROOM, roomId);
-        connectFirebase(parsed, roomId, true, true);
+        localStorage.setItem(STORAGE_KEY_FB_CFG, JSON.stringify(parsedCfg));
+        localStorage.setItem(STORAGE_KEY_FB_ROOM, roomInput);
+        await connectFirebaseModular(parsedCfg, roomInput);
         closeModal("settingsModal");
+        showToast(`방 '${roomInput}'에 Firebase 연결을 시도했습니다.`);
       } catch (e) {
-        showToast("JSON 파싱 실패: 중괄호({...}) 형태의 올바른 설정을 넣어주세요.");
+        showToast("올바른 JSON 형식이 아닙니다.");
       }
     }
 
@@ -1152,111 +1266,54 @@
         fbCanvasUnsubscribe();
         fbCanvasUnsubscribe = null;
       }
-      fbDocRef = null;
-      fbCanvasDocRef = null;
       isFirebaseConnected = false;
       localStorage.removeItem(STORAGE_KEY_FB_CFG);
-      updateSyncUI(false);
-      showToast("Firestore 연결이 해제되었습니다. (로컬 저장 모드)");
+      updateSyncStatusUI(false, "로컬 저장 모드");
+      closeModal("settingsModal");
+      showToast("실시간 동기화가 해제되고 로컬 저장 모드로 전환되었습니다.");
     }
 
-    function updateSyncUI(connected, roomName = "") {
-      const dot = document.getElementById("syncDot");
-      const text = document.getElementById("syncStatusText");
-      const badge = document.getElementById("syncStatusBadge");
+    function renderHeaderMeta() {
+      const meta = appState.meta || {};
+      const titleEl = document.getElementById("tripTitleDisplay");
+      if (titleEl) titleEl.textContent = meta.title || "새 여행 계획 (제목 입력)";
 
-      if (connected) {
-        dot.className = "w-2 h-2 rounded-full bg-accentBlue inline-block";
-        text.textContent = `실시간 동기화 (${roomName})`;
-        badge.className = "badge-blue gap-1.5 py-1.5 px-3";
+      const ddayEl = document.getElementById("ddayBadge");
+      const dateEl = document.getElementById("tripDateDisplay");
+
+      if (meta.startDate) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const start = new Date(meta.startDate + "T00:00:00");
+        const diffDays = Math.round((start - today) / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 0) ddayEl.textContent = `D-${diffDays}`;
+        else if (diffDays === 0) ddayEl.textContent = "D-Day (오늘 출발!)";
+        else ddayEl.textContent = `D+${Math.abs(diffDays)}`;
+
+        dateEl.textContent = meta.endDate
+          ? `일정: ${meta.startDate} ~ ${meta.endDate}`
+          : `일정: ${meta.startDate} ~`;
       } else {
-        dot.className = "w-2 h-2 rounded-full bg-inkSlate/50 inline-block";
-        text.textContent = "로컬 저장 모드";
-        badge.className = "badge-slate gap-1.5 py-1.5 px-3";
+        ddayEl.textContent = "일정 미정";
+        dateEl.textContent = "일정: 날짜 미정";
+      }
+
+      const members = appState.members || [];
+      const expenses = appState.expenses || [];
+      const totalExp = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+      document.getElementById("tripMemberCountDisplay").textContent = `참가 인원: ${members.length}명`;
+      document.getElementById("tripBudgetSummaryDisplay").textContent = `총 지출: ${totalExp.toLocaleString()}원`;
+
+      const datalist = document.getElementById("memberDatalist");
+      if (datalist) {
+        datalist.innerHTML = members.map((m) => `<option value="${escapeHtml(m.name)}"></option>`).join("");
       }
     }
 
-    /**
-     * ==================== UI 제어 유틸리티 ====================
-     */
-    function switchTab(tabId) {
-      activeTab = tabId;
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        if (btn.dataset.tab === tabId) {
-          btn.className = "tab-btn px-3.5 py-2 rounded-lg font-semibold whitespace-nowrap transition-colors bg-accentBlue text-cardWhite";
-        } else {
-          btn.className = "tab-btn px-3.5 py-2 rounded-lg font-medium whitespace-nowrap transition-colors text-inkSlate hover:bg-bgSurface";
-        }
-      });
-
-      document.querySelectorAll(".tab-panel").forEach((panel) => {
-        panel.classList.add("hidden");
-      });
-      const targetPanel = document.getElementById("tab-" + tabId);
-      if (targetPanel) targetPanel.classList.remove("hidden");
-
-      if (tabId === "canvas") {
-        resizeCanvas();
-        loadCanvasFromState();
-      }
-    }
-
-    function toggleForm(formId) {
-      const el = document.getElementById(formId);
-      if (el) el.classList.toggle("hidden");
-    }
-
-    function openModal(modalId) {
-      const el = document.getElementById(modalId);
-      if (el) {
-        el.classList.remove("hidden");
-        el.classList.add("flex");
-      }
-    }
-
-    function closeModal(modalId) {
-      const el = document.getElementById(modalId);
-      if (el) {
-        el.classList.add("hidden");
-        el.classList.remove("flex");
-      }
-    }
-
-    function openTripMetaModal() {
-      document.getElementById("metaTitleInput").value = appState.meta.title || "";
-      document.getElementById("metaStartDateInput").value = appState.meta.startDate || "";
-      document.getElementById("metaEndDateInput").value = appState.meta.endDate || "";
-      openModal("tripMetaModal");
-    }
-
-    function saveTripMeta() {
-      const title = document.getElementById("metaTitleInput").value.trim();
-      const startDate = document.getElementById("metaStartDateInput").value;
-      const endDate = document.getElementById("metaEndDateInput").value;
-
-      appState.meta.title = title;
-      appState.meta.startDate = startDate;
-      appState.meta.endDate = endDate;
-
-      saveState();
-      renderHeaderSummary();
-      closeModal("tripMetaModal");
-      showToast("여행 기본 정보가 저장되었습니다.");
-    }
-
-    function openSettingsModal() {
-      const savedCfg = localStorage.getItem(STORAGE_KEY_FB_CFG) || "";
-      const savedRoom = localStorage.getItem(STORAGE_KEY_FB_ROOM) || DEFAULT_ROOM_ID;
-      document.getElementById("firebaseConfigInput").value = savedCfg;
-      document.getElementById("firebaseRoomIdInput").value = savedRoom;
-      openModal("settingsModal");
-    }
-
-    /**
-     * ==================== 전체 렌더링 파이프라인 ====================
-     */
     function renderAll() {
-      renderHeaderSummary();
+      renderHeaderMeta();
       renderMembers();
       renderAccommodation();
       renderStores();
@@ -1267,67 +1324,27 @@
       renderBudgetAndSettlement();
     }
 
-    function renderHeaderSummary() {
-      const meta = appState.meta || {};
-      document.getElementById("tripTitleDisplay").textContent = meta.title || "새 여행 계획 (제목 입력)";
-
-      const start = meta.startDate || "";
-      const end = meta.endDate || "";
-      document.getElementById("tripDateDisplay").textContent =
-        start && end ? `일정: ${start} ~ ${end}` : start ? `일정: ${start}` : "일정: 날짜 미정";
-
-      const ddayBadge = document.getElementById("ddayBadge");
-      if (start) {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const target = new Date(start + "T00:00:00");
-        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
-        if (diffDays > 0) ddayBadge.textContent = `D-${diffDays}`;
-        else if (diffDays === 0) ddayBadge.textContent = "D-Day (오늘 출발)";
-        else ddayBadge.textContent = `D+${Math.abs(diffDays)}`;
-      } else {
-        ddayBadge.textContent = "일정 미정";
-      }
-
-      const memberCount = (appState.members || []).length;
-      document.getElementById("tripMemberCountDisplay").textContent = `참가 인원: ${memberCount}명`;
-
-      const totalExp = (appState.expenses || []).reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
-      document.getElementById("tripBudgetSummaryDisplay").textContent = `총 지출: ${totalExp.toLocaleString()}원`;
-    }
-
     /**
-     * ==================== 1. 참가 인원 & 역할 분담 (추가 / 수정 / 삭제) ====================
+     * ==================== 3. 개요 & 숙소 탭 (참가 인원, 숙소, 마트/편의점) ====================
      */
     function renderMembers() {
       const listEl = document.getElementById("memberList");
-      const datalistEl = document.getElementById("memberDatalist");
       const members = appState.members || [];
 
       if (members.length === 0) {
-        selectedPersonalMemberId = null;
-        selectedChecklistMemberId = null;
         editingMemberId = null;
-        listEl.innerHTML = `<div class="col-span-full text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 참가 인원이 없습니다. 우측 상단에서 인원을 추가해 주세요.</div>`;
-        datalistEl.innerHTML = "";
+        listEl.innerHTML = `<div class="col-span-full text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 참가 인원이 없습니다. 우측 상단 '+ 인원 추가' 버튼으로 친구들을 추가해보세요.</div>`;
         return;
-      }
-
-      if (!members.some((m) => m.id === selectedPersonalMemberId)) {
-        selectedPersonalMemberId = members[0].id;
-      }
-      if (selectedChecklistMemberId !== "ALL" && !members.some((m) => m.id === selectedChecklistMemberId)) {
-        selectedChecklistMemberId = members[0].id;
       }
 
       listEl.innerHTML = members
         .map((m) => {
           if (editingMemberId === m.id) {
             return `
-              <div class="bg-bgSurface p-3.5 rounded-xl border border-accentBlue space-y-2.5">
-                <input type="text" id="editMemberName_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.name)}" placeholder="이름" onkeydown="if(event.key==='Enter') saveEditMember('${m.id}')" />
-                <input type="text" id="editMemberRole_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.role || "")}" placeholder="역할 (예: 총무, 운전)" onkeydown="if(event.key==='Enter') saveEditMember('${m.id}')" />
-                <input type="text" id="editMemberPhone_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.phone || "")}" placeholder="연락처" onkeydown="if(event.key==='Enter') saveEditMember('${m.id}')" />
+              <div class="bg-bgSurface p-3.5 rounded-xl border border-accentBlue space-y-2">
+                <input type="text" id="editMemberName_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.name)}" placeholder="이름" />
+                <input type="text" id="editMemberRole_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.role || "")}" placeholder="역할 (예: 총무, 운전)" />
+                <input type="text" id="editMemberPhone_${m.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(m.phone || "")}" placeholder="비상 연락처" />
                 <div class="flex justify-end gap-1.5 pt-1">
                   <button onclick="cancelEditMember()" class="btn-outline py-1 px-2.5">취소</button>
                   <button onclick="saveEditMember('${m.id}')" class="btn-primary py-1 px-2.5">저장</button>
@@ -1337,24 +1354,24 @@
           }
 
           return `
-            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold text-inkSlate">${escapeHtml(m.name)}</span>
-                  <span class="badge-blue">${escapeHtml(m.role || "참가자")}</span>
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex flex-col justify-between gap-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-inkSlate">${escapeHtml(m.name)}</span>
+                    ${m.role ? `<span class="badge-blue">${escapeHtml(m.role)}</span>` : ""}
+                  </div>
+                  <p class="text-inkSlate/70">${m.phone ? escapeHtml(m.phone) : "연락처 미등록"}</p>
                 </div>
-                <p class="text-inkSlate/75">${escapeHtml(m.phone || "연락처 미등록")}</p>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="editMember('${m.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
-                <button onclick="deleteMember('${m.id}')" class="btn-ghost text-inkSlate/60 hover:text-inkSlate py-1 px-2">삭제</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="editMember('${m.id}')" class="btn-ghost text-accentBlue py-1 px-2">수정</button>
+                  <button onclick="deleteMember('${m.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2">삭제</button>
+                </div>
               </div>
             </div>
           `;
         })
         .join("");
-
-      datalistEl.innerHTML = members.map((m) => `<option value="${escapeHtml(m.name)}"></option>`).join("");
     }
 
     function addMember() {
@@ -1366,14 +1383,17 @@
         showToast("참가자 이름을 입력해주세요.");
         return;
       }
-
       if ((appState.members || []).some((m) => m.name === name)) {
-        showToast("이미 등록된 참가자 이름입니다.");
+        showToast("이미 등록된 이름입니다.");
         return;
       }
 
-      const newId = "m_" + Date.now();
-      appState.members.push({ id: newId, name, role: role || "참가자", phone });
+      appState.members.push({
+        id: "m_" + Date.now(),
+        name,
+        role: role || "참가자",
+        phone
+      });
 
       document.getElementById("memberNameInput").value = "";
       document.getElementById("memberRoleInput").value = "";
@@ -1404,12 +1424,11 @@
       const newPhone = document.getElementById("editMemberPhone_" + id).value.trim();
 
       if (!newName) {
-        showToast("이름은 비워둘 수 없습니다.");
+        showToast("이름을 입력해주세요.");
         return;
       }
-
       if (newName !== member.name && appState.members.some((m) => m.id !== id && m.name === newName)) {
-        showToast("이미 같은 이름의 참가자가 있습니다.");
+        showToast("이미 존재하는 이름입니다.");
         return;
       }
 
@@ -1418,7 +1437,7 @@
       member.role = newRole || "참가자";
       member.phone = newPhone;
 
-      // 이름이 바뀐 경우 지출 내역·담당자·교통편 이름도 일괄 동기화
+      // 이름이 변경된 경우 다른 탭의 이름 참조도 자동 갱신
       if (oldName !== newName) {
         (appState.expenses || []).forEach((exp) => {
           if (exp.payer === oldName) exp.payer = newName;
@@ -1426,11 +1445,11 @@
             exp.participants = exp.participants.map((p) => (p === oldName ? newName : p));
           }
         });
-        (appState.sharedChecklist || []).forEach((item) => {
-          if (item.assignee === oldName) item.assignee = newName;
-        });
         (appState.transports || []).forEach((tr) => {
           if (tr.person === oldName) tr.person = newName;
+        });
+        (appState.sharedChecklist || []).forEach((sh) => {
+          if (sh.assignee === oldName) sh.assignee = newName;
         });
       }
 
@@ -1441,16 +1460,19 @@
     }
 
     function deleteMember(id) {
-      appState.members = appState.members.filter((m) => m.id !== id);
+      appState.members = (appState.members || []).filter((m) => m.id !== id);
+      if (appState.personalSchedules) delete appState.personalSchedules[id];
+      if (appState.personalChecklists) delete appState.personalChecklists[id];
       if (editingMemberId === id) editingMemberId = null;
+      if (selectedPersonalMemberId === id) selectedPersonalMemberId = null;
+      if (selectedChecklistMemberId === id) selectedChecklistMemberId = null;
+
       saveState();
       renderAll();
       showToast("인원이 삭제되었습니다.");
     }
 
-    /**
-     * ==================== 2. 숙소 & 예약 바우처 ====================
-     */
+    /* 숙소 정보 */
     function renderAccommodation() {
       const acc = appState.accommodation || {};
       document.getElementById("accNameView").textContent = acc.name || "미등록";
@@ -1472,22 +1494,21 @@
       const voucherText = document.getElementById("accVoucherTextView");
       const voucherBtn = document.getElementById("accVoucherBtnView");
       if (acc.voucherUrl) {
-        voucherText.textContent = "예약 링크 등록됨";
+        voucherText.classList.add("hidden");
         voucherBtn.href = acc.voucherUrl;
         voucherBtn.classList.remove("hidden");
       } else {
-        voucherText.textContent = "링크 없음";
+        voucherText.classList.remove("hidden");
         voucherBtn.classList.add("hidden");
       }
     }
 
     function toggleAccommodationEdit(forceState) {
-      const viewMode = document.getElementById("accViewMode");
-      const editMode = document.getElementById("accEditMode");
-      const isCurrentlyHidden = editMode.classList.contains("hidden");
-      const showEdit = typeof forceState === "boolean" ? forceState : isCurrentlyHidden;
+      const viewEl = document.getElementById("accViewMode");
+      const editEl = document.getElementById("accEditMode");
+      const shouldEdit = typeof forceState === "boolean" ? forceState : editEl.classList.contains("hidden");
 
-      if (showEdit) {
+      if (shouldEdit) {
         const acc = appState.accommodation || {};
         document.getElementById("accNameInput").value = acc.name || "";
         document.getElementById("accTimeInput").value = acc.time || "";
@@ -1495,12 +1516,11 @@
         document.getElementById("accMapUrlInput").value = acc.mapUrl || "";
         document.getElementById("accSecretInput").value = acc.secret || "";
         document.getElementById("accVoucherUrlInput").value = acc.voucherUrl || "";
-
-        viewMode.classList.add("hidden");
-        editMode.classList.remove("hidden");
+        viewEl.classList.add("hidden");
+        editEl.classList.remove("hidden");
       } else {
-        viewMode.classList.remove("hidden");
-        editMode.classList.add("hidden");
+        editEl.classList.add("hidden");
+        viewEl.classList.remove("hidden");
       }
     }
 
@@ -1520,38 +1540,28 @@
     }
 
     function copyAccommodationAddress() {
-      const addr = (appState.accommodation || {}).address;
+      const addr = appState.accommodation?.address;
       if (!addr) {
-        showToast("복사할 숙소 주소가 없습니다.");
+        showToast("복사할 숙소 주소가 아직 등록되지 않았습니다.");
         return;
       }
-      copyTextFallback(addr);
-    }
-
-    function copyTextFallback(text) {
       const tempInput = document.createElement("textarea");
-      tempInput.value = text;
+      tempInput.value = addr;
       document.body.appendChild(tempInput);
       tempInput.select();
-      try {
-        document.execCommand("copy");
-        showToast("클립보드에 복사되었습니다: " + text);
-      } catch (err) {
-        showToast("복사에 실패했습니다.");
-      }
+      document.execCommand("copy");
       document.body.removeChild(tempInput);
+      showToast("숙소 주소가 클립보드에 복사되었습니다.");
     }
 
-    /**
-     * ==================== 3. 주변 마트 & 편의점 (추가 / 수정 / 삭제) ====================
-     */
+    /* 근처 마트 & 편의점 */
     function renderStores() {
       const listEl = document.getElementById("storeList");
       const stores = appState.stores || [];
 
       if (stores.length === 0) {
         editingStoreId = null;
-        listEl.innerHTML = `<div class="col-span-full text-center py-6 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 마트나 편의점이 없습니다.</div>`;
+        listEl.innerHTML = `<div class="col-span-full text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 마트나 편의점이 없습니다. 우측 상단 '+ 장소 추가' 버튼으로 등록해보세요.</div>`;
         return;
       }
 
@@ -1559,18 +1569,18 @@
         .map((st) => {
           if (editingStoreId === st.id) {
             return `
-              <div class="bg-bgSurface p-3.5 rounded-xl border border-accentBlue space-y-2.5">
-                <div class="grid grid-cols-3 gap-2">
+              <div class="bg-bgSurface p-3.5 rounded-xl border border-accentBlue space-y-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <select id="editStoreType_${st.id}" class="input-base bg-cardWhite">
                     <option value="마트" ${st.type === "마트" ? "selected" : ""}>마트</option>
                     <option value="편의점" ${st.type === "편의점" ? "selected" : ""}>편의점</option>
                     <option value="기타" ${st.type === "기타" ? "selected" : ""}>기타</option>
                   </select>
-                  <input type="text" id="editStoreName_${st.id}" class="input-base bg-cardWhite col-span-2" value="${escapeHtml(st.name)}" placeholder="상호명" />
+                  <input type="text" id="editStoreName_${st.id}" class="input-base bg-cardWhite" value="${escapeHtml(st.name)}" placeholder="상호명" />
                 </div>
                 <input type="text" id="editStoreNote_${st.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(st.note || "")}" placeholder="메모" />
-                <input type="url" id="editStoreUrl_${st.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(st.url || "")}" placeholder="지도 링크 URL" />
-                <div class="flex justify-end gap-1.5">
+                <input type="url" id="editStoreUrl_${st.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(st.url || "")}" placeholder="지도 URL" />
+                <div class="flex justify-end gap-1.5 pt-1">
                   <button onclick="cancelEditStore()" class="btn-outline py-1 px-2.5">취소</button>
                   <button onclick="saveEditStore('${st.id}')" class="btn-primary py-1 px-2.5">저장</button>
                 </div>
@@ -1579,13 +1589,13 @@
           }
 
           return `
-            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-3">
+            <div class="bg-bgSurface p-3.5 rounded-xl border border-inkSlate/10 flex items-start justify-between gap-2">
               <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                  <span class="${st.type === "마트" ? "badge-blue" : "badge-slate"}">${escapeHtml(st.type)}</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="${st.type === "마트" ? "badge-blue" : "badge-slate"}">${escapeHtml(st.type || "기타")}</span>
                   <span class="font-bold text-inkSlate">${escapeHtml(st.name)}</span>
                 </div>
-                <p class="text-inkSlate/75">${escapeHtml(st.note || "메모 없음")}</p>
+                ${st.note ? `<p class="text-inkSlate/75">${escapeHtml(st.note)}</p>` : ""}
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 ${
@@ -1609,7 +1619,7 @@
       const url = document.getElementById("storeUrlInput").value.trim();
 
       if (!name) {
-        showToast("마트 또는 편의점 이름을 입력해주세요.");
+        showToast("마트 또는 편의점 상호명을 입력해주세요.");
         return;
       }
 
@@ -1628,7 +1638,7 @@
 
       saveState();
       renderStores();
-      showToast("주변 장소가 등록되었습니다.");
+      showToast(`${name} 장소가 등록되었습니다.`);
     }
 
     function editStore(id) {
@@ -1642,8 +1652,8 @@
     }
 
     function saveEditStore(id) {
-      const store = (appState.stores || []).find((s) => s.id === id);
-      if (!store) return;
+      const st = (appState.stores || []).find((s) => s.id === id);
+      if (!st) return;
 
       const name = document.getElementById("editStoreName_" + id).value.trim();
       if (!name) {
@@ -1651,10 +1661,10 @@
         return;
       }
 
-      store.type = document.getElementById("editStoreType_" + id).value;
-      store.name = name;
-      store.note = document.getElementById("editStoreNote_" + id).value.trim();
-      store.url = document.getElementById("editStoreUrl_" + id).value.trim();
+      st.type = document.getElementById("editStoreType_" + id).value;
+      st.name = name;
+      st.note = document.getElementById("editStoreNote_" + id).value.trim();
+      st.url = document.getElementById("editStoreUrl_" + id).value.trim();
 
       editingStoreId = null;
       saveState();
@@ -1663,49 +1673,259 @@
     }
 
     function deleteStore(id) {
-      appState.stores = appState.stores.filter((s) => s.id !== id);
+      appState.stores = (appState.stores || []).filter((s) => s.id !== id);
       if (editingStoreId === id) editingStoreId = null;
       saveState();
       renderStores();
     }
 
     /**
-     * ==================== 4. 인원별 개별 교통편 (추가 / 수정 / 삭제) ====================
+     * ==================== 4. 인원별 개별 교통편 & 환승 경로 (추가 / 수정 / 삭제) ====================
      */
+    const TRANSPORT_METHODS = [
+      "KTX / 기차",
+      "지하철 / 전철",
+      "고속 / 시외버스",
+      "시내 / 마을버스",
+      "자차 / 렌터카",
+      "카풀 동승",
+      "택시",
+      "항공편",
+      "도보 / 기타"
+    ];
+
+    function createEmptyTransportLeg(defaultOrigin = "") {
+      return {
+        id: "leg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        method: "KTX / 기차",
+        origin: defaultOrigin,
+        dest: "",
+        departTime: "",
+        arrivalTime: "",
+        note: ""
+      };
+    }
+
+    function normalizeTransport(tr) {
+      if (Array.isArray(tr.legs) && tr.legs.length > 0) {
+        const legs = tr.legs.map((leg, idx) => ({
+          id: leg.id || "leg_" + idx + "_" + Date.now(),
+          method: leg.method || "기타",
+          origin: leg.origin || "",
+          dest: leg.dest || "",
+          departTime: leg.departTime || "",
+          arrivalTime: leg.arrivalTime || "",
+          note: leg.note || ""
+        }));
+        const lastWithArrival = [...legs].reverse().find((l) => l.arrivalTime);
+        return {
+          ...tr,
+          legs,
+          finalNote: tr.finalNote !== undefined ? tr.finalNote : "",
+          finalArrivalTime: lastWithArrival ? lastWithArrival.arrivalTime : tr.arrivalTime || ""
+        };
+      }
+
+      // 기존 단일 구간 데이터 하위 호환 변환
+      return {
+        ...tr,
+        legs: [
+          {
+            id: "leg_legacy_" + tr.id,
+            method: tr.method || "기타",
+            origin: tr.origin || "",
+            dest: tr.dest || "",
+            departTime: "",
+            arrivalTime: tr.arrivalTime || "",
+            note: tr.note || ""
+          }
+        ],
+        finalNote: "",
+        finalArrivalTime: tr.arrivalTime || ""
+      };
+    }
+
+    function openNewTransportForm() {
+      const wrap = document.getElementById("transportFormWrap");
+      if (!wrap) return;
+      if (wrap.classList.contains("hidden")) {
+        if (!newTransportLegs || newTransportLegs.length === 0) {
+          newTransportLegs = [createEmptyTransportLeg()];
+        }
+        renderNewTransportLegs();
+        wrap.classList.remove("hidden");
+      } else {
+        wrap.classList.add("hidden");
+      }
+    }
+
+    function syncNewTransportLegsFromDom() {
+      if (!Array.isArray(newTransportLegs)) return;
+      newTransportLegs = newTransportLegs.map((leg, idx) => {
+        const methodEl = document.getElementById(`newLegMethod_${idx}`);
+        if (!methodEl) return leg;
+        return {
+          ...leg,
+          method: methodEl.value,
+          origin: document.getElementById(`newLegOrigin_${idx}`)?.value || "",
+          dest: document.getElementById(`newLegDest_${idx}`)?.value || "",
+          departTime: document.getElementById(`newLegDepart_${idx}`)?.value || "",
+          arrivalTime: document.getElementById(`newLegArrival_${idx}`)?.value || "",
+          note: document.getElementById(`newLegNote_${idx}`)?.value || ""
+        };
+      });
+    }
+
+    function renderNewTransportLegs() {
+      const container = document.getElementById("trNewLegsContainer");
+      if (!container) return;
+      if (!newTransportLegs || newTransportLegs.length === 0) {
+        newTransportLegs = [createEmptyTransportLeg()];
+      }
+
+      container.innerHTML = newTransportLegs
+        .map((leg, idx) => {
+          const stepTitle = idx === 0 ? "구간 1 (최초 출발)" : `구간 ${idx + 1} (환승 ${idx})`;
+          return `
+            <div class="bg-cardWhite p-3.5 rounded-xl border border-inkSlate/15 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="${idx === 0 ? "badge-blue" : "badge-slate"}">${stepTitle}</span>
+                ${
+                  newTransportLegs.length > 1
+                    ? `<button type="button" onclick="removeNewTransportLeg(${idx})" class="btn-ghost text-inkSlate/60 py-0.5 px-2">구간 삭제</button>`
+                    : ""
+                }
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <select id="newLegMethod_${idx}" class="input-base">
+                  ${TRANSPORT_METHODS.map(
+                    (m) => `<option value="${m}" ${leg.method === m ? "selected" : ""}>${m}</option>`
+                  ).join("")}
+                </select>
+                <input type="text" id="newLegOrigin_${idx}" class="input-base" value="${escapeHtml(leg.origin)}" placeholder="출발지 (예: 수원역)" />
+                <input type="text" id="newLegDest_${idx}" class="input-base" value="${escapeHtml(leg.dest)}" placeholder="도착/환승지 (예: 서울역)" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-inkSlate/65 whitespace-nowrap">출발</span>
+                  <input type="time" id="newLegDepart_${idx}" class="input-base flex-1" value="${escapeHtml(leg.departTime)}" />
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-inkSlate/65 whitespace-nowrap">도착</span>
+                  <input type="time" id="newLegArrival_${idx}" class="input-base flex-1" value="${escapeHtml(leg.arrivalTime)}" />
+                </div>
+                <input type="text" id="newLegNote_${idx}" class="input-base" value="${escapeHtml(leg.note)}" placeholder="구간 메모 (예: 4호차 5A)" />
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function addNewTransportLeg() {
+      syncNewTransportLegsFromDom();
+      const prevLeg = newTransportLegs[newTransportLegs.length - 1];
+      const nextOrigin = prevLeg && prevLeg.dest ? prevLeg.dest.trim() : "";
+      newTransportLegs.push(createEmptyTransportLeg(nextOrigin));
+      renderNewTransportLegs();
+    }
+
+    function removeNewTransportLeg(idx) {
+      syncNewTransportLegsFromDom();
+      if (newTransportLegs.length <= 1) return;
+      newTransportLegs.splice(idx, 1);
+      renderNewTransportLegs();
+    }
+
     function renderTransports() {
       const listEl = document.getElementById("transportList");
-      const list = [...(appState.transports || [])].sort((a, b) =>
-        (a.arrivalTime || "99:99").localeCompare(b.arrivalTime || "99:99")
+      const normalizedList = (appState.transports || []).map(normalizeTransport);
+      const list = [...normalizedList].sort((a, b) =>
+        (a.finalArrivalTime || "99:99").localeCompare(b.finalArrivalTime || "99:99")
       );
 
       if (list.length === 0) {
         editingTransportId = null;
-        listEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 개별 교통편이 없습니다. 우측 상단에서 등록해주세요.</div>`;
+        editingTransportDraft = null;
+        listEl.innerHTML = `<div class="text-center py-8 text-inkSlate/60 bg-bgSurface rounded-xl">등록된 개별 이동편이 없습니다. 우측 상단에서 이동편과 환승 경로를 등록해주세요.</div>`;
         return;
       }
 
-      const methods = ["KTX / 기차", "고속 / 시외버스", "자차 / 렌터카", "카풀 동승", "항공편", "기타"];
-
       listEl.innerHTML = list
         .map((tr) => {
-          if (editingTransportId === tr.id) {
+          if (editingTransportId === tr.id && editingTransportDraft) {
+            const draft = editingTransportDraft;
             return `
-              <div class="bg-bgSurface p-4 rounded-xl border border-accentBlue space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input type="text" id="editTrPerson_${tr.id}" list="memberDatalist" class="input-base bg-cardWhite" value="${escapeHtml(tr.person)}" placeholder="이름" />
-                  <select id="editTrMethod_${tr.id}" class="input-base bg-cardWhite">
-                    ${methods
-                      .map((m) => `<option value="${m}" ${tr.method === m ? "selected" : ""}>${m}</option>`)
-                      .join("")}
-                  </select>
-                  <input type="time" id="editTrTime_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.arrivalTime || "")}" />
+              <div class="bg-bgSurface p-4 rounded-xl border border-accentBlue space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block mb-1 font-medium text-inkSlate">탑승자 / 운전자 이름</label>
+                    <input type="text" id="editTrPerson_${tr.id}" list="memberDatalist" class="input-base bg-cardWhite w-full" value="${escapeHtml(draft.person)}" placeholder="이름" />
+                  </div>
+                  <div>
+                    <label class="block mb-1 font-medium text-inkSlate">전체 이동 메모</label>
+                    <input type="text" id="editTrFinalNote_${tr.id}" class="input-base bg-cardWhite w-full" value="${escapeHtml(draft.finalNote || "")}" placeholder="전체 메모" />
+                  </div>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <input type="text" id="editTrOrigin_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.origin || "")}" placeholder="출발지" />
-                  <input type="text" id="editTrDest_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.dest || "")}" placeholder="도착/집결지" />
-                  <input type="text" id="editTrNote_${tr.id}" class="input-base bg-cardWhite" value="${escapeHtml(tr.note || "")}" placeholder="메모" />
+
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-inkSlate">이동 및 환승 구간 수정</span>
+                    <button type="button" onclick="addEditTransportLeg('${tr.id}')" class="btn-outline py-1 px-3">+ 환승 구간 추가</button>
+                  </div>
+
+                  ${draft.legs
+                    .map((leg, idx) => {
+                      const stepTitle = idx === 0 ? "구간 1 (최초 출발)" : `구간 ${idx + 1} (환승 ${idx})`;
+                      return `
+                        <div class="bg-cardWhite p-3 rounded-xl border border-inkSlate/15 space-y-2">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="${idx === 0 ? "badge-blue" : "badge-slate"}">${stepTitle}</span>
+                            <div class="flex items-center gap-1">
+                              ${
+                                idx > 0
+                                  ? `<button type="button" onclick="moveEditTransportLeg('${tr.id}', ${idx}, -1)" class="btn-ghost py-0.5 px-2" title="위로 이동">↑</button>`
+                                  : ""
+                              }
+                              ${
+                                idx < draft.legs.length - 1
+                                  ? `<button type="button" onclick="moveEditTransportLeg('${tr.id}', ${idx}, 1)" class="btn-ghost py-0.5 px-2" title="아래로 이동">↓</button>`
+                                  : ""
+                              }
+                              ${
+                                draft.legs.length > 1
+                                  ? `<button type="button" onclick="removeEditTransportLeg('${tr.id}', ${idx})" class="btn-ghost text-inkSlate/60 py-0.5 px-2">삭제</button>`
+                                  : ""
+                              }
+                            </div>
+                          </div>
+                          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <select id="editLegMethod_${tr.id}_${idx}" class="input-base">
+                              ${TRANSPORT_METHODS.map(
+                                (m) => `<option value="${m}" ${leg.method === m ? "selected" : ""}>${m}</option>`
+                              ).join("")}
+                            </select>
+                            <input type="text" id="editLegOrigin_${tr.id}_${idx}" class="input-base" value="${escapeHtml(leg.origin)}" placeholder="출발지" />
+                            <input type="text" id="editLegDest_${tr.id}_${idx}" class="input-base" value="${escapeHtml(leg.dest)}" placeholder="도착/환승지" />
+                          </div>
+                          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-inkSlate/65 whitespace-nowrap">출발</span>
+                              <input type="time" id="editLegDepart_${tr.id}_${idx}" class="input-base flex-1" value="${escapeHtml(leg.departTime || "")}" />
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                              <span class="text-inkSlate/65 whitespace-nowrap">도착</span>
+                              <input type="time" id="editLegArrival_${tr.id}_${idx}" class="input-base flex-1" value="${escapeHtml(leg.arrivalTime || "")}" />
+                            </div>
+                            <input type="text" id="editLegNote_${tr.id}_${idx}" class="input-base" value="${escapeHtml(leg.note || "")}" placeholder="구간 메모" />
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")}
                 </div>
-                <div class="flex justify-end gap-2">
+
+                <div class="flex justify-end gap-2 pt-1 border-t border-inkSlate/10">
                   <button onclick="cancelEditTransport()" class="btn-outline py-1 px-3">취소</button>
                   <button onclick="saveEditTransport('${tr.id}')" class="btn-primary py-1 px-3">저장</button>
                 </div>
@@ -1713,25 +1933,59 @@
             `;
           }
 
+          const transferCount = tr.legs.length - 1;
+          const transferLabel = transferCount > 0 ? `환승 ${transferCount}회 (${tr.legs.length}구간)` : "직통 (1구간)";
+          const firstOrigin = tr.legs[0]?.origin || "출발지 미정";
+          const lastDest = tr.legs[tr.legs.length - 1]?.dest || "도착지 미정";
+
           return `
-            <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div class="space-y-1.5">
+            <div class="bg-bgSurface p-4 rounded-xl border border-inkSlate/10 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-bold text-inkSlate">${escapeHtml(tr.person)}</span>
-                  <span class="badge-blue">${escapeHtml(tr.method)}</span>
-                  <span class="badge-slate">도착 예정 ${escapeHtml(tr.arrivalTime || "미정")}</span>
+                  <span class="badge-blue">${transferLabel}</span>
+                  <span class="badge-slate">최종 도착 ${escapeHtml(tr.finalArrivalTime || "미정")}</span>
+                  <span class="text-inkSlate/80 font-medium">${escapeHtml(firstOrigin)} → ${escapeHtml(lastDest)}</span>
                 </div>
-                <div class="text-inkSlate">
-                  <span class="font-medium">${escapeHtml(tr.origin || "출발지 미정")}</span>
-                  <span class="mx-1.5 text-inkSlate/50">→</span>
-                  <span class="font-semibold text-accentBlue">${escapeHtml(tr.dest || "도착지 미정")}</span>
+                <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
+                  <button onclick="editTransport('${tr.id}')" class="btn-ghost text-accentBlue py-1 px-2.5">수정</button>
+                  <button onclick="deleteTransport('${tr.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2.5">삭제</button>
                 </div>
-                ${tr.note ? `<p class="text-inkSlate/75">메모: ${escapeHtml(tr.note)}</p>` : ""}
               </div>
-              <div class="flex items-center gap-1 self-end sm:self-center shrink-0">
-                <button onclick="editTransport('${tr.id}')" class="btn-ghost text-accentBlue py-1 px-2.5">수정</button>
-                <button onclick="deleteTransport('${tr.id}')" class="btn-ghost text-inkSlate/60 py-1 px-2.5">삭제</button>
+
+              <!-- 구간별 타임라인 리스트 -->
+              <div class="space-y-2">
+                ${tr.legs
+                  .map((leg, idx) => {
+                    const stepBadge = idx === 0 ? "출발" : `환승 ${idx}`;
+                    const timeStr =
+                      leg.departTime && leg.arrivalTime
+                        ? `${leg.departTime} → ${leg.arrivalTime}`
+                        : leg.arrivalTime
+                        ? `${leg.arrivalTime} 도착`
+                        : leg.departTime
+                        ? `${leg.departTime} 출발`
+                        : "시간 미정";
+                    return `
+                      <div class="bg-cardWhite px-3.5 py-2.5 rounded-lg border border-inkSlate/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="${idx === 0 ? "badge-blue" : "badge-slate"}">${stepBadge}</span>
+                          <span class="font-semibold text-accentBlue">[${escapeHtml(leg.method)}]</span>
+                          <span class="font-medium text-inkSlate">${escapeHtml(leg.origin || "출발지 미정")}</span>
+                          <span class="text-inkSlate/50">→</span>
+                          <span class="font-semibold text-inkSlate">${escapeHtml(leg.dest || "도착지 미정")}</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap text-inkSlate/75">
+                          <span class="badge-slate">${escapeHtml(timeStr)}</span>
+                          ${leg.note ? `<span>(${escapeHtml(leg.note)})</span>` : ""}
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join("")}
               </div>
+
+              ${tr.finalNote ? `<p class="text-inkSlate/75 pt-0.5">전체 메모: ${escapeHtml(tr.finalNote)}</p>` : ""}
             </div>
           `;
         })
@@ -1740,75 +1994,152 @@
 
     function addTransport() {
       const person = document.getElementById("trPersonInput").value.trim();
-      const method = document.getElementById("trMethodInput").value;
-      const arrivalTime = document.getElementById("trArrivalTimeInput").value;
-      const origin = document.getElementById("trOriginInput").value.trim();
-      const dest = document.getElementById("trDestInput").value.trim();
-      const note = document.getElementById("trNoteInput").value.trim();
+      const finalNote = document.getElementById("trFinalNoteInput").value.trim();
 
       if (!person) {
         showToast("탑승자 또는 운전자 이름을 입력해주세요.");
         return;
       }
 
+      syncNewTransportLegsFromDom();
+      const cleanedLegs = newTransportLegs.map((leg) => ({
+        ...leg,
+        origin: leg.origin.trim(),
+        dest: leg.dest.trim(),
+        note: leg.note.trim()
+      }));
+
+      const lastWithArrival = [...cleanedLegs].reverse().find((l) => l.arrivalTime);
+      const finalArrivalTime = lastWithArrival ? lastWithArrival.arrivalTime : "";
+
       appState.transports.push({
         id: "tr_" + Date.now(),
         person,
-        method,
-        arrivalTime,
-        origin,
-        dest,
-        note
+        legs: cleanedLegs,
+        finalNote,
+        arrivalTime: finalArrivalTime
       });
 
       document.getElementById("trPersonInput").value = "";
-      document.getElementById("trArrivalTimeInput").value = "";
-      document.getElementById("trOriginInput").value = "";
-      document.getElementById("trDestInput").value = "";
-      document.getElementById("trNoteInput").value = "";
+      document.getElementById("trFinalNoteInput").value = "";
+      newTransportLegs = [createEmptyTransportLeg()];
+      renderNewTransportLegs();
       toggleForm("transportFormWrap");
 
       saveState();
       renderTransports();
-      showToast(`${person}님의 교통편이 등록되었습니다.`);
+      showToast(`${person}님의 이동편(${cleanedLegs.length}개 구간)이 등록되었습니다.`);
     }
 
     function editTransport(id) {
+      const tr = (appState.transports || []).find((t) => t.id === id);
+      if (!tr) return;
+      const normalized = normalizeTransport(tr);
       editingTransportId = id;
+      editingTransportDraft = {
+        person: normalized.person,
+        finalNote: normalized.finalNote || "",
+        legs: normalized.legs.map((l) => ({ ...l }))
+      };
+      renderTransports();
+    }
+
+    function syncEditTransportDraftFromDom(id) {
+      if (!editingTransportDraft) return;
+      const personEl = document.getElementById(`editTrPerson_${id}`);
+      if (personEl) editingTransportDraft.person = personEl.value;
+      const noteEl = document.getElementById(`editTrFinalNote_${id}`);
+      if (noteEl) editingTransportDraft.finalNote = noteEl.value;
+
+      editingTransportDraft.legs = editingTransportDraft.legs.map((leg, idx) => {
+        const methodEl = document.getElementById(`editLegMethod_${id}_${idx}`);
+        if (!methodEl) return leg;
+        return {
+          ...leg,
+          method: methodEl.value,
+          origin: document.getElementById(`editLegOrigin_${id}_${idx}`)?.value || "",
+          dest: document.getElementById(`editLegDest_${id}_${idx}`)?.value || "",
+          departTime: document.getElementById(`editLegDepart_${id}_${idx}`)?.value || "",
+          arrivalTime: document.getElementById(`editLegArrival_${id}_${idx}`)?.value || "",
+          note: document.getElementById(`editLegNote_${id}_${idx}`)?.value || ""
+        };
+      });
+    }
+
+    function addEditTransportLeg(id) {
+      syncEditTransportDraftFromDom(id);
+      if (!editingTransportDraft) return;
+      const prevLeg = editingTransportDraft.legs[editingTransportDraft.legs.length - 1];
+      const nextOrigin = prevLeg && prevLeg.dest ? prevLeg.dest.trim() : "";
+      editingTransportDraft.legs.push(createEmptyTransportLeg(nextOrigin));
+      renderTransports();
+    }
+
+    function removeEditTransportLeg(id, idx) {
+      syncEditTransportDraftFromDom(id);
+      if (!editingTransportDraft || editingTransportDraft.legs.length <= 1) return;
+      editingTransportDraft.legs.splice(idx, 1);
+      renderTransports();
+    }
+
+    function moveEditTransportLeg(id, idx, dir) {
+      syncEditTransportDraftFromDom(id);
+      if (!editingTransportDraft) return;
+      const targetIdx = idx + dir;
+      if (targetIdx < 0 || targetIdx >= editingTransportDraft.legs.length) return;
+      const temp = editingTransportDraft.legs[idx];
+      editingTransportDraft.legs[idx] = editingTransportDraft.legs[targetIdx];
+      editingTransportDraft.legs[targetIdx] = temp;
       renderTransports();
     }
 
     function cancelEditTransport() {
       editingTransportId = null;
+      editingTransportDraft = null;
       renderTransports();
     }
 
     function saveEditTransport(id) {
       const tr = (appState.transports || []).find((t) => t.id === id);
-      if (!tr) return;
+      if (!tr || !editingTransportDraft) return;
 
-      const person = document.getElementById("editTrPerson_" + id).value.trim();
+      syncEditTransportDraftFromDom(id);
+      const person = editingTransportDraft.person.trim();
       if (!person) {
         showToast("이름을 입력해주세요.");
         return;
       }
 
+      const cleanedLegs = editingTransportDraft.legs.map((leg) => ({
+        ...leg,
+        origin: leg.origin.trim(),
+        dest: leg.dest.trim(),
+        note: leg.note.trim()
+      }));
+      const lastWithArrival = [...cleanedLegs].reverse().find((l) => l.arrivalTime);
+
       tr.person = person;
-      tr.method = document.getElementById("editTrMethod_" + id).value;
-      tr.arrivalTime = document.getElementById("editTrTime_" + id).value;
-      tr.origin = document.getElementById("editTrOrigin_" + id).value.trim();
-      tr.dest = document.getElementById("editTrDest_" + id).value.trim();
-      tr.note = document.getElementById("editTrNote_" + id).value.trim();
+      tr.legs = cleanedLegs;
+      tr.finalNote = editingTransportDraft.finalNote.trim();
+      tr.arrivalTime = lastWithArrival ? lastWithArrival.arrivalTime : "";
+      delete tr.method;
+      delete tr.origin;
+      delete tr.dest;
+      delete tr.note;
 
       editingTransportId = null;
+      editingTransportDraft = null;
       saveState();
       renderTransports();
-      showToast("교통편 정보가 수정되었습니다.");
+      showToast("이동편과 환승 경로가 수정되었습니다.");
     }
 
     function deleteTransport(id) {
       appState.transports = appState.transports.filter((t) => t.id !== id);
-      if (editingTransportId === id) editingTransportId = null;
+      if (editingTransportId === id) {
+        editingTransportId = null;
+        editingTransportDraft = null;
+      }
       saveState();
       renderTransports();
     }
@@ -3389,6 +3720,8 @@
       editingMemberId = null;
       editingStoreId = null;
       editingTransportId = null;
+      editingTransportDraft = null;
+      newTransportLegs = [createEmptyTransportLeg()];
       editingScheduleId = null;
       editingPersonalScheduleId = null;
       editingSharedItemId = null;
@@ -3397,6 +3730,7 @@
       activeDayIndex = 0;
       saveState(false, true);
       renderAll();
+      renderNewTransportLegs();
       if (activeTab === "canvas") loadCanvasFromState();
       closeModal("settingsModal");
       showToast("모든 데이터가 초기화되어 비워졌습니다.");
@@ -3421,6 +3755,8 @@
       });
 
       loadInitialState();
+      newTransportLegs = [createEmptyTransportLeg()];
+      renderNewTransportLegs();
       initCanvas();
       renderAll();
       initFirebaseFromStorage();
